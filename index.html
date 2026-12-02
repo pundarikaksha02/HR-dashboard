@@ -158,7 +158,7 @@
                     <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Quick Search (Agent or Other Works)</label>
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="quickSearchInput" oninput="applyFilters()" placeholder="Type name or task keyword (e.g. Flipkart)..." class="w-full border border-slate-300 rounded-lg text-xs pl-8 pr-8 py-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
+                        <input type="text" id="quickSearchInput" oninput="applyFilters()" placeholder="Type name or task keyword..." class="w-full border border-slate-300 rounded-lg text-xs pl-8 pr-8 py-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
                         <button id="clearSearchBtn" onclick="clearQuickSearch()" class="hidden text-slate-400 hover:text-slate-600 text-xs absolute right-2.5 top-1/2 -translate-y-1/2" title="Clear search">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
@@ -398,7 +398,6 @@
                             <option value="connectedCalls">Connected Calls</option>
                             <option value="docsReceived">Documents Received</option>
                             <option value="selectionsAllClients">Selections (All Clients)</option>
-                            <option value="otherWorksNum">Other Works</option>
                         </select>
                     </div>
                 </div>
@@ -417,7 +416,7 @@
                             <i class="fa-solid fa-users mr-2 text-blue-600"></i>
                             <span>Daily Team Scorecard</span>
                         </h3>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Click any <strong>HR Agent</strong> name for full history &bull; Click any <strong>Other Works</strong> entry to expand</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Click any <strong>HR Agent</strong> name for their full profile &bull; Click any <strong>Other Works</strong> note to expand</p>
                     </div>
                     <div class="flex items-center gap-2 no-print">
                         <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 shadow-sm">
@@ -512,7 +511,6 @@
                                 <th class="px-3 py-3 text-center">OL Rel. (All)</th>
                                 <th class="px-3 py-3 text-center">Overall [d]</th>
                                 <th class="px-3 py-3 text-center">Overall [ss]</th>
-                                <th class="px-3 py-3 text-center">Other Works</th>
                             </tr>
                         </thead>
                         <tbody id="table-weekly-body" class="bg-white divide-y divide-slate-100 text-slate-700 font-medium"></tbody>
@@ -647,13 +645,15 @@ Date: <span class="template-var" data-var="currentDate">[Date]</span>
 - Documents Verified: <span class="template-var" data-var="total-docs">0</span>
 - WhatsApp Queries Cleared: <span class="template-var" data-var="total-wa">0</span>
 - Mails Handled: <span class="template-var" data-var="total-mails">0</span>
-- Other Works Total: <span class="template-var" data-var="total-other-works">0</span>
 
 *All Clients Selection Summary:*
 - Selections Received From All Clients: <span class="template-var" data-var="total-sel-all">0</span>
 - OL Released From All Clients: <span class="template-var" data-var="total-ol-all">0</span>
 - Overall Selections (All Client) [d]: <span class="template-var" data-var="total-overall-d">0</span>
 - Overall Selections (All Client) [ss]: <span class="template-var" data-var="total-overall-ss">0</span>
+
+*Other Works / Additional Notes:*
+<span class="template-var" data-var="total-other-works">None</span>
                     </pre>
                 </div>
 
@@ -685,7 +685,6 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
 - Cumulative Calls Connected: <span class="template-var" data-var="w-total-calls">0</span>
 - Cumulative Documents Processed: <span class="template-var" data-var="w-total-docs">0</span>
 - Cumulative Mails Handled: <span class="template-var" data-var="w-total-mails">0</span>
-- Cumulative Other Works: <span class="template-var" data-var="w-total-other-works">0</span>
 - Cumulative Selections (All Clients): <span class="template-var" data-var="w-total-sel-all">0</span>
 - Cumulative OL Released (All Clients): <span class="template-var" data-var="w-total-ol-all">0</span>
                     </pre>
@@ -747,10 +746,10 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
         </button>
     </div>
 
-    <!-- JAVASCRIPT LOGIC -->
+    <!-- JAVASCRIPT LOGIC WITH PIN LOCK, AGENT DRAWER, CARD VIEW, LEADERBOARD & LIVE SYNC -->
     <script>
         // ================= ACCESS PIN CONFIGURATION =================
-        const DASHBOARD_PIN = '2027';
+        const DASHBOARD_PIN = '2027'; // Change this 4-digit PIN anytime
         const PIN_SESSION_KEY = 'canwin_hr_unlocked_v1';
 
         function checkPinLockState() {
@@ -834,16 +833,6 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             const clean = String(val).trim().split(' ')[0];
             const num = parseInt(clean, 10);
             return isNaN(num) ? 0 : num;
-        }
-
-        // Extracts and sums all numbers from mixed strings like:
-        // "Flipkart Folders - 60 & Zenhrx FLipkart & Myntra Verification  - 3288" -> 3348
-        function sumNumbersInText(val) {
-            if (typeof val === 'number') return val;
-            if (!val) return 0;
-            const matches = String(val).match(/\d+/g);
-            if (!matches) return 0;
-            return matches.reduce((sum, numStr) => sum + parseInt(numStr, 10), 0);
         }
 
         function getRowValue(row, possibleKeys) {
@@ -950,7 +939,6 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                 dynamicTyping: false,
                 complete: function(results) {
                     rawData = results.data.map((row, index) => {
-                        const rawOtherWorks = String(getRowValue(row, ['Other Works', 'Other Work']) || '').trim();
                         return {
                             id: index,
                             timestamp: getRowValue(row, ['Timestamp']) || '',
@@ -970,8 +958,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                             revisedOlReleased: parseNumeric(getRowValue(row, ['Revised Offer Letter Released'])),
                             offboardAssigned: parseNumeric(getRowValue(row, ['Off-boarding Letter Assigned', 'Off Boarding Letter Assigned'])),
                             offboardIssued: parseNumeric(getRowValue(row, ['Off-boarding Letter Issued', 'Off Boarding Letter Issued'])),
-                            otherWorks: rawOtherWorks,
-                            otherWorksNum: sumNumbersInText(rawOtherWorks),
+                            otherWorks: String(getRowValue(row, ['Other Works', 'Other Work']) || '').trim(),
                             selectionsAllClients: parseNumeric(getRowValue(row, ['Selections Received From All Clients'])),
                             olAllClients: parseNumeric(getRowValue(row, ['OL Released from All Clients'])),
                             overallSelectionsD: parseNumeric(getRowValue(row, ['Overall Selections (All Client) [d]'])),
@@ -1298,7 +1285,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
 
         function openNoteModal(agent, date, text) {
             document.getElementById('noteModalAgent').innerText = agent;
-            document.getElementById('noteModalDate').innerText = date ? `Logged on ${date}` : 'Other Works Entry';
+            document.getElementById('noteModalDate').innerText = date ? `Logged on ${date}` : 'Other Works Note';
             document.getElementById('noteModalContent').innerText = text;
             document.getElementById('noteModal').classList.remove('hidden');
         }
@@ -1336,9 +1323,9 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                 a.rev += r.revisedOlReleased; a.offA += r.offboardAssigned; a.offI += r.offboardIssued;
                 a.callsA += r.callsAssigned; a.callsC += r.connectedCalls; a.docs += r.docsReceived;
                 a.wa += r.whatsappCleared; a.mails += r.mails; a.sel += r.selectionsAllClients;
-                a.olAll += r.olAllClients; a.otherNum += r.otherWorksNum;
+                a.olAll += r.olAllClients;
                 return a;
-            }, { olA: 0, olR: 0, promo: 0, rev: 0, offA: 0, offI: 0, callsA: 0, callsC: 0, docs: 0, wa: 0, mails: 0, sel: 0, olAll: 0, otherNum: 0 });
+            }, { olA: 0, olR: 0, promo: 0, rev: 0, offA: 0, offI: 0, callsA: 0, callsC: 0, docs: 0, wa: 0, mails: 0, sel: 0, olAll: 0 });
 
             const olRate = sum.olA > 0 ? Math.round((sum.olR / sum.olA) * 100) : 0;
             const callRate = sum.callsA > 0 ? Math.round((sum.callsC / sum.callsA) * 100) : 0;
@@ -1355,7 +1342,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                         <div>Docs: <strong class="text-amber-600">${r.docsReceived}</strong></div>
                         <div>WA: <strong class="text-purple-600">${r.whatsappCleared}</strong></div>
                         <div>Mails: <strong>${r.mails}</strong></div>
-                        <div>Other Total: <strong class="text-lime-700">${r.otherWorksNum.toLocaleString()}</strong></div>
+                        <div>Selections: <strong class="text-teal-600">${r.selectionsAllClients}</strong></div>
                     </div>
                     ${r.otherWorks ? `<div class="text-[11px] text-slate-700 bg-white p-2 rounded border border-slate-200 mt-1"><strong>Other Works:</strong> ${escapeHtml(r.otherWorks)}</div>` : ''}
                 </div>
@@ -1372,8 +1359,8 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                         <p class="text-lg font-bold text-emerald-700 mt-0.5">${sum.callsC} <span class="text-xs font-normal text-slate-500">/ ${sum.callsA} (${callRate}%)</span></p>
                     </div>
                     <div class="p-3 rounded-xl border border-slate-200 bg-amber-50/40">
-                        <p class="text-[10px] font-bold uppercase text-slate-400">Docs, Chats &amp; Other Works</p>
-                        <p class="text-sm font-bold text-slate-800 mt-0.5">${sum.docs} Docs &bull; ${sum.wa} WA &bull; ${sum.otherNum.toLocaleString()} Other</p>
+                        <p class="text-[10px] font-bold uppercase text-slate-400">Docs &amp; Chats</p>
+                        <p class="text-sm font-bold text-slate-800 mt-0.5">${sum.docs} Docs &bull; ${sum.wa} WA &bull; ${sum.mails} Mails</p>
                     </div>
                     <div class="p-3 rounded-xl border border-slate-200 bg-teal-50/40">
                         <p class="text-[10px] font-bold uppercase text-slate-400">All Clients &amp; Letters</p>
@@ -1402,7 +1389,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             updateTemplatePlaceholders();
         }
 
-        // Calculation Engines (KPI Card shows summed numbers from Other Works)
+        // Calculation Engines
         function updateKPICards() {
             let totalOLAssigned = 0, totalOLReleased = 0;
             let totalCalls = 0, totalConnected = 0;
@@ -1410,7 +1397,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             let totalPromo = 0, totalRevisedOL = 0;
             let totalOffboardAssigned = 0, totalOffboardIssued = 0;
             let totalSelAll = 0, totalOlAll = 0, totalOverallD = 0, totalOverallSS = 0;
-            let totalOtherWorksNum = 0;
+            let otherWorksCount = 0;
 
             filteredData.forEach(row => {
                 totalOLAssigned += row.olAssigned;
@@ -1428,7 +1415,9 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                 totalOlAll += row.olAllClients;
                 totalOverallD += row.overallSelectionsD;
                 totalOverallSS += row.overallSelectionsSS;
-                totalOtherWorksNum += row.otherWorksNum;
+                if (row.otherWorks) {
+                    otherWorksCount++;
+                }
             });
 
             const pendingOL = Math.max(0, totalOLAssigned - totalOLReleased);
@@ -1458,10 +1447,10 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             document.getElementById('stat-overall-d').innerText = totalOverallD.toLocaleString();
             document.getElementById('stat-overall-ss').innerText = totalOverallSS.toLocaleString();
 
-            document.getElementById('stat-other-works-count').innerText = totalOtherWorksNum.toLocaleString();
+            document.getElementById('stat-other-works-count').innerText = otherWorksCount.toLocaleString();
         }
 
-        // Render Daily View (Table reflects exact sheet text in Other Works; Grand Total sums extracted numbers)
+        // Render Daily View
         function renderDailyView() {
             const tbody = document.getElementById('table-daily-body');
             const tfoot = document.getElementById('table-daily-foot');
@@ -1479,7 +1468,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                 olAssigned: 0, olReleased: 0, promo: 0, revisedOl: 0,
                 offAssign: 0, offIssue: 0, callsAssigned: 0, connected: 0,
                 notConnected: 0, docs: 0, wa: 0, mails: 0, nw: 0,
-                selAll: 0, olAll: 0, ovD: 0, ovSS: 0, otherWorksNum: 0
+                selAll: 0, olAll: 0, ovD: 0, ovSS: 0, worksCount: 0
             };
 
             filteredData.forEach(row => {
@@ -1503,7 +1492,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                 grand.olAll += row.olAllClients;
                 grand.ovD += row.overallSelectionsD;
                 grand.ovSS += row.overallSelectionsSS;
-                grand.otherWorksNum += row.otherWorksNum;
+                if (row.otherWorks) grand.worksCount++;
 
                 const tr = document.createElement('tr');
                 tr.className = isDup ? "bg-amber-50/40 hover:bg-amber-50 transition" : "hover:bg-slate-50 transition";
@@ -1513,7 +1502,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                     : '';
 
                 const otherWorkCell = row.otherWorks
-                    ? `<button onclick="openNoteModal(${JSON.stringify(row.agent)}, ${JSON.stringify(row.date)},${JSON.stringify(row.otherWorks)})" class="text-left text-slate-700 hover:text-blue-600 hover:underline max-w-[220px] truncate block" title="${escapeHtml(row.otherWorks)}">${escapeHtml(row.otherWorks)}</button>`
+                    ? `<button onclick="openNoteModal(${JSON.stringify(row.agent)}, ${JSON.stringify(row.date)}, ${JSON.stringify(row.otherWorks)})" class="text-left text-blue-600 hover:underline max-w-[180px] truncate block" title="Click to read full note">${escapeHtml(row.otherWorks)}</button>`
                     : `<span class="text-slate-400">-</span>`;
 
                 tr.innerHTML = `
@@ -1550,14 +1539,14 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                         <span class="text-[11px] text-slate-400 font-medium">${escapeHtml(row.date)}</span>
                     </div>
                     <div class="grid grid-cols-3 gap-2 text-[11px]">
-                        <div class="bg-slate-50 p-2 rounded-lg"><span class="text-slate-400 block text-[9px] uppercase">OL Rel/Asg</span><strong class="text-blue-600">${row.olReleased}</strong> /${row.olAssigned}</div>
-                        <div class="bg-slate-50 p-2 rounded-lg"><span class="text-slate-400 block text-[9px] uppercase">Calls Conn</span><strong class="text-emerald-600">${row.connectedCalls}</strong> /${row.callsAssigned}</div>
+                        <div class="bg-slate-50 p-2 rounded-lg"><span class="text-slate-400 block text-[9px] uppercase">OL Rel/Asg</span><strong class="text-blue-600">${row.olReleased}</strong> / ${row.olAssigned}</div>
+                        <div class="bg-slate-50 p-2 rounded-lg"><span class="text-slate-400 block text-[9px] uppercase">Calls Conn</span><strong class="text-emerald-600">${row.connectedCalls}</strong> / ${row.callsAssigned}</div>
                         <div class="bg-slate-50 p-2 rounded-lg"><span class="text-slate-400 block text-[9px] uppercase">Docs / WA</span><strong class="text-amber-600">${row.docsReceived}</strong> / <strong class="text-purple-600">${row.whatsappCleared}</strong></div>
                         <div class="bg-slate-50 p-2 rounded-lg"><span class="text-slate-400 block text-[9px] uppercase">Promo / Rev</span><strong class="text-indigo-600">${row.promoReleased}</strong> / <strong class="text-cyan-600">${row.revisedOlReleased}</strong></div>
-                        <div class="bg-slate-50 p-2 rounded-lg"><span class="text-slate-400 block text-[9px] uppercase">Offboard</span><strong class="text-rose-600">${row.offboardIssued}</strong> /${row.offboardAssigned}</div>
+                        <div class="bg-slate-50 p-2 rounded-lg"><span class="text-slate-400 block text-[9px] uppercase">Offboard</span><strong class="text-rose-600">${row.offboardIssued}</strong> / ${row.offboardAssigned}</div>
                         <div class="bg-slate-50 p-2 rounded-lg"><span class="text-slate-400 block text-[9px] uppercase">Sel / Mails</span><strong class="text-teal-600">${row.selectionsAllClients}</strong> / <strong>${row.mails}</strong></div>
                     </div>
-                    ${row.otherWorks ? `<div class="text-[11px] text-slate-700 bg-lime-50/70 border border-lime-200 rounded-lg p-2"><strong>Other Works (${row.otherWorksNum.toLocaleString()}):</strong> ${escapeHtml(row.otherWorks)}</div>` : ''}
+                    ${row.otherWorks ? `<div class="text-[11px] text-slate-600 bg-lime-50/70 border border-lime-200 rounded-lg p-2"><strong>Other Works:</strong> ${escapeHtml(row.otherWorks)}</div>` : ''}
                 `;
                 cardsContainer.appendChild(card);
             });
@@ -1583,7 +1572,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                     <td class="px-3 py-3 text-center text-violet-700">${grand.olAll}</td>
                     <td class="px-3 py-3 text-center text-fuchsia-700">${grand.ovD}</td>
                     <td class="px-3 py-3 text-center text-fuchsia-800">${grand.ovSS}</td>
-                    <td class="px-3 py-3 text-left text-lime-700">${grand.otherWorksNum.toLocaleString()}</td>
+                    <td class="px-3 py-3 text-left text-lime-700">${grand.worksCount} entries</td>
                 </tr>
             `;
 
@@ -1621,8 +1610,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                 olReleased: 'Offer Letters Released',
                 connectedCalls: 'Connected Calls',
                 docsReceived: 'Documents Received',
-                selectionsAllClients: 'Selections (All Clients)',
-                otherWorksNum: 'Other Works'
+                selectionsAllClients: 'Selections (All Clients)'
             };
             const agentTotals = {};
             filteredData.forEach(r => {
@@ -1662,7 +1650,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             const dailyMap = {};
             filteredData.forEach(row => {
                 if (!dailyMap[row.date]) {
-                    dailyMap[row.date] = { olAssigned: 0, ol: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, totalCalls: 0, calls: 0, docs: 0, wa: 0, mails: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0, otherWorksNum: 0 };
+                    dailyMap[row.date] = { olAssigned: 0, ol: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, totalCalls: 0, calls: 0, docs: 0, wa: 0, mails: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0 };
                 }
                 dailyMap[row.date].olAssigned += row.olAssigned;
                 dailyMap[row.date].ol += row.olReleased;
@@ -1679,7 +1667,6 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                 dailyMap[row.date].olAll += row.olAllClients;
                 dailyMap[row.date].ovD += row.overallSelectionsD;
                 dailyMap[row.date].ovSS += row.overallSelectionsSS;
-                dailyMap[row.date].otherWorksNum += row.otherWorksNum;
             });
 
             const sortedDates = Object.keys(dailyMap).sort();
@@ -1687,7 +1674,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             const tableFoot = document.getElementById('table-weekly-foot');
             tableBody.innerHTML = '';
 
-            const wGrand = { olAssigned: 0, ol: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, totalCalls: 0, calls: 0, docs: 0, wa: 0, mails: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0, otherWorksNum: 0 };
+            const wGrand = { olAssigned: 0, ol: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, totalCalls: 0, calls: 0, docs: 0, wa: 0, mails: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0 };
 
             sortedDates.forEach(date => {
                 const d = dailyMap[date];
@@ -1712,7 +1699,6 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                     <td class="px-3 py-3 text-center font-semibold text-violet-600">${d.olAll}</td>
                     <td class="px-3 py-3 text-center font-semibold text-fuchsia-600">${d.ovD}</td>
                     <td class="px-3 py-3 text-center font-semibold text-fuchsia-700">${d.ovSS}</td>
-                    <td class="px-3 py-3 text-center font-semibold text-lime-700">${d.otherWorksNum.toLocaleString()}</td>
                 `;
                 tableBody.appendChild(tr);
             });
@@ -1735,7 +1721,6 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                     <td class="px-3 py-3 text-center text-violet-700">${wGrand.olAll}</td>
                     <td class="px-3 py-3 text-center text-fuchsia-700">${wGrand.ovD}</td>
                     <td class="px-3 py-3 text-center text-fuchsia-800">${wGrand.ovSS}</td>
-                    <td class="px-3 py-3 text-center text-lime-700">${wGrand.otherWorksNum.toLocaleString()}</td>
                 </tr>
             `;
 
@@ -1755,20 +1740,20 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             });
         }
 
-        // Render Monthly View (Table reflects exact sheet text in Other Works; Grand Total sums extracted numbers)
+        // Render Monthly View
         function renderMonthlyView() {
             const selectedAgent = document.getElementById('agentFilter').value;
             const agentSummary = {};
 
             const rosterToShow = selectedAgent === 'all' ? getAllKnownAgents() : [selectedAgent];
             rosterToShow.forEach(agentName => {
-                agentSummary[agentName] = { olAssigned: 0, ol: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, calls: 0, docs: 0, wa: 0, mails: 0, nw: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0, otherWorksNum: 0, otherWorksSet: new Set() };
+                agentSummary[agentName] = { olAssigned: 0, ol: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, calls: 0, docs: 0, wa: 0, mails: 0, nw: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0, otherWorksSet: new Set() };
             });
 
             filteredData.forEach(row => {
                 const matchedKey = Object.keys(agentSummary).find(k => k.toLowerCase() === row.agent.toLowerCase()) || row.agent;
                 if (!agentSummary[matchedKey]) {
-                    agentSummary[matchedKey] = { olAssigned: 0, ol: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, calls: 0, docs: 0, wa: 0, mails: 0, nw: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0, otherWorksNum: 0, otherWorksSet: new Set() };
+                    agentSummary[matchedKey] = { olAssigned: 0, ol: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, calls: 0, docs: 0, wa: 0, mails: 0, nw: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0, otherWorksSet: new Set() };
                 }
                 agentSummary[matchedKey].olAssigned += row.olAssigned;
                 agentSummary[matchedKey].ol += row.olReleased;
@@ -1785,7 +1770,6 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                 agentSummary[matchedKey].olAll += row.olAllClients;
                 agentSummary[matchedKey].ovD += row.overallSelectionsD;
                 agentSummary[matchedKey].ovSS += row.overallSelectionsSS;
-                agentSummary[matchedKey].otherWorksNum += row.otherWorksNum;
                 if (row.otherWorks) {
                     agentSummary[matchedKey].otherWorksSet.add(row.otherWorks);
                 }
@@ -1795,7 +1779,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             const tfoot = document.getElementById('table-monthly-foot');
             tbody.innerHTML = '';
 
-            const mGrand = { olAssigned: 0, ol: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, calls: 0, docs: 0, wa: 0, mails: 0, nw: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0, otherWorksNum: 0 };
+            const mGrand = { olAssigned: 0, ol: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, calls: 0, docs: 0, wa: 0, mails: 0, nw: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0 };
 
             const sortedAgents = Object.keys(agentSummary).sort((a, b) => a.localeCompare(b));
             sortedAgents.forEach(agent => {
@@ -1804,7 +1788,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
 
                 const combinedOtherWorks = s.otherWorksSet.size > 0 ? [...s.otherWorksSet].join(' | ') : '';
                 const otherWorkCell = combinedOtherWorks
-                    ? `<button onclick="openNoteModal(${JSON.stringify(agent)}, 'Cumulative Summary',${JSON.stringify(combinedOtherWorks)})" class="text-left text-slate-700 hover:text-blue-600 hover:underline max-w-[220px] truncate block" title="${escapeHtml(combinedOtherWorks)}">${escapeHtml(combinedOtherWorks)}</button>`
+                    ? `<button onclick="openNoteModal(${JSON.stringify(agent)}, 'Cumulative Summary', ${JSON.stringify(combinedOtherWorks)})" class="text-left text-blue-600 hover:underline max-w-[180px] truncate block" title="Click to read full note">${escapeHtml(combinedOtherWorks)}</button>`
                     : `<span class="text-slate-400">-</span>`;
 
                 const tr = document.createElement('tr');
@@ -1814,4 +1798,363 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                         <button onclick="openAgentDrawer(${JSON.stringify(agent)})" class="hover:text-blue-600 hover:underline text-left font-bold">${escapeHtml(agent)}</button>
                     </td>
                     <td class="px-3 py-3 text-center text-slate-600">${s.olAssigned}</td>
-                    <td class="px-3 py-3 text-center font-bold text-blue-600">${s.ol
+                    <td class="px-3 py-3 text-center font-bold text-blue-600">${s.ol}</td>
+                    <td class="px-3 py-3 text-center font-bold text-indigo-600">${s.promo}</td>
+                    <td class="px-3 py-3 text-center font-bold text-cyan-600">${s.revisedOl}</td>
+                    <td class="px-3 py-3 text-center text-orange-600">${s.offAssign}</td>
+                    <td class="px-3 py-3 text-center font-bold text-rose-600">${s.offIssue}</td>
+                    <td class="px-3 py-3 text-center font-bold text-emerald-600">${s.calls}</td>
+                    <td class="px-3 py-3 text-center font-bold text-amber-600">${s.docs}</td>
+                    <td class="px-3 py-3 text-center font-bold text-purple-600">${s.wa}</td>
+                    <td class="px-3 py-3 text-center font-semibold text-slate-700">${s.mails}</td>
+                    <td class="px-3 py-3 text-center font-semibold text-slate-500">${s.nw}</td>
+                    <td class="px-3 py-3 text-center font-bold text-teal-600">${s.selAll}</td>
+                    <td class="px-3 py-3 text-center font-bold text-violet-600">${s.olAll}</td>
+                    <td class="px-3 py-3 text-center font-bold text-fuchsia-600">${s.ovD}</td>
+                    <td class="px-3 py-3 text-center font-bold text-fuchsia-700">${s.ovSS}</td>
+                    <td class="px-3 py-3 text-left">${otherWorkCell}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="px-3 py-3 text-left sticky-col uppercase text-[11px] text-slate-900">Grand Total (${sortedAgents.length})</td>
+                    <td class="px-3 py-3 text-center">${mGrand.olAssigned}</td>
+                    <td class="px-3 py-3 text-center text-blue-700">${mGrand.ol}</td>
+                    <td class="px-3 py-3 text-center text-indigo-700">${mGrand.promo}</td>
+                    <td class="px-3 py-3 text-center text-cyan-700">${mGrand.revisedOl}</td>
+                    <td class="px-3 py-3 text-center text-orange-700">${mGrand.offAssign}</td>
+                    <td class="px-3 py-3 text-center text-rose-700">${mGrand.offIssue}</td>
+                    <td class="px-3 py-3 text-center text-emerald-700">${mGrand.calls}</td>
+                    <td class="px-3 py-3 text-center text-amber-700">${mGrand.docs}</td>
+                    <td class="px-3 py-3 text-center text-purple-700">${mGrand.wa}</td>
+                    <td class="px-3 py-3 text-center">${mGrand.mails}</td>
+                    <td class="px-3 py-3 text-center text-slate-500">${mGrand.nw}</td>
+                    <td class="px-3 py-3 text-center text-teal-700">${mGrand.selAll}</td>
+                    <td class="px-3 py-3 text-center text-violet-700">${mGrand.olAll}</td>
+                    <td class="px-3 py-3 text-center text-fuchsia-700">${mGrand.ovD}</td>
+                    <td class="px-3 py-3 text-center text-fuchsia-800">${mGrand.ovSS}</td>
+                    <td class="px-3 py-3 text-left text-slate-500">-</td>
+                </tr>
+            `;
+
+            if (monthlyOutputChart) monthlyOutputChart.destroy();
+            const monthlyCtx = document.getElementById('monthlyOutputChart').getContext('2d');
+            monthlyOutputChart = new Chart(monthlyCtx, {
+                type: 'bar',
+                data: {
+                    labels: sortedAgents,
+                    datasets: [
+                        { label: 'Offer Letters Released', data: sortedAgents.map(a => agentSummary[a].ol), backgroundColor: '#2563eb', borderRadius: 4 },
+                        { label: 'Connected Calls', data: sortedAgents.map(a => agentSummary[a].calls), backgroundColor: '#10b981', borderRadius: 4 },
+                        { label: 'Documents Processed', data: sortedAgents.map(a => agentSummary[a].docs), backgroundColor: '#f59e0b', borderRadius: 4 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+            });
+        }
+
+        // Automated Template Placeholders & WhatsApp Share Logic
+        function updateTemplatePlaceholders() {
+            let totalOLAssigned = 0, totalOL = 0, totalCalls = 0, totalDocs = 0, totalWA = 0, totalMails = 0;
+            let totalPromo = 0, totalRevisedOL = 0, totalOffboardAssigned = 0, totalOffboardIssued = 0;
+            let totalSelAll = 0, totalOlAll = 0, totalOverallD = 0, totalOverallSS = 0;
+            const otherWorksList = [];
+
+            filteredData.forEach(row => {
+                totalOLAssigned += row.olAssigned;
+                totalOL += row.olReleased;
+                totalCalls += row.connectedCalls;
+                totalDocs += row.docsReceived;
+                totalWA += row.whatsappCleared;
+                totalMails += row.mails;
+                totalPromo += row.promoReleased;
+                totalRevisedOL += row.revisedOlReleased;
+                totalOffboardAssigned += row.offboardAssigned;
+                totalOffboardIssued += row.offboardIssued;
+                totalSelAll += row.selectionsAllClients;
+                totalOlAll += row.olAllClients;
+                totalOverallD += row.overallSelectionsD;
+                totalOverallSS += row.overallSelectionsSS;
+                if (row.otherWorks) {
+                    otherWorksList.push(`- ${row.agent}: ${row.otherWorks}`);
+                }
+            });
+
+            const uniqueDates = [...new Set(filteredData.map(r => r.date))].sort();
+            const dateRangeText = uniqueDates.length > 0 ? `${uniqueDates[0]} to ${uniqueDates[uniqueDates.length - 1]}` : 'N/A';
+
+            document.querySelectorAll('#templateModal .template-var').forEach(el => {
+                const v = el.getAttribute('data-var');
+                if (v === 'currentDate') el.innerText = new Date().toLocaleDateString();
+                if (v === 'total-ol-assigned') el.innerText = totalOLAssigned;
+                if (v === 'total-ol') el.innerText = totalOL;
+                if (v === 'total-promo') el.innerText = totalPromo;
+                if (v === 'total-revised-ol') el.innerText = totalRevisedOL;
+                if (v === 'total-offboard-assigned') el.innerText = totalOffboardAssigned;
+                if (v === 'total-offboard-issued') el.innerText = totalOffboardIssued;
+                if (v === 'total-calls') el.innerText = totalCalls;
+                if (v === 'total-docs') el.innerText = totalDocs;
+                if (v === 'total-wa') el.innerText = totalWA;
+                if (v === 'total-mails') el.innerText = totalMails;
+                if (v === 'total-sel-all') el.innerText = totalSelAll;
+                if (v === 'total-ol-all') el.innerText = totalOlAll;
+                if (v === 'total-overall-d') el.innerText = totalOverallD;
+                if (v === 'total-overall-ss') el.innerText = totalOverallSS;
+                if (v === 'total-other-works') el.innerText = otherWorksList.length > 0 ? otherWorksList.join('\n') : 'None';
+                if (v === 'w-total-ol-assigned') el.innerText = totalOLAssigned;
+                if (v === 'w-total-ol') el.innerText = totalOL;
+                if (v === 'w-total-promo') el.innerText = totalPromo;
+                if (v === 'w-total-revised-ol') el.innerText = totalRevisedOL;
+                if (v === 'w-total-offboard-assigned') el.innerText = totalOffboardAssigned;
+                if (v === 'w-total-offboard-issued') el.innerText = totalOffboardIssued;
+                if (v === 'w-total-calls') el.innerText = totalCalls;
+                if (v === 'w-total-docs') el.innerText = totalDocs;
+                if (v === 'w-total-mails') el.innerText = totalMails;
+                if (v === 'w-total-sel-all') el.innerText = totalSelAll;
+                if (v === 'w-total-ol-all') el.innerText = totalOlAll;
+                if (v === 'weekRange') el.innerText = dateRangeText;
+            });
+        }
+
+        function shareToWhatsApp(elementId) {
+            const text = document.getElementById(elementId).innerText.trim();
+            const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(waUrl, '_blank', 'noopener');
+        }
+
+        // ================= CHATBOT ENGINE =================
+        function toggleChatbot() {
+            const win = document.getElementById('hrChatWindow');
+            win.classList.toggle('hidden');
+            if (!win.classList.contains('hidden')) {
+                document.getElementById('chatInput').focus();
+            }
+        }
+
+        function sendQuickPrompt(text) {
+            document.getElementById('chatInput').value = text;
+            handleChatSubmit(new Event('submit'));
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            appendChatMessage(msg, 'user');
+            input.value = '';
+
+            setTimeout(() => {
+                const reply = generateBotResponse(msg);
+                appendChatMessage(reply, 'bot');
+            }, 250);
+        }
+
+        function appendChatMessage(htmlContent, sender) {
+            const container = document.getElementById('chatMessages');
+            const wrapper = document.createElement('div');
+            wrapper.className = sender === 'user' ? 'flex justify-end' : 'flex items-start space-x-2';
+
+            if (sender === 'user') {
+                wrapper.innerHTML = `<div class="bg-blue-600 text-white rounded-xl rounded-tr-none px-3 py-2 max-w-[80%] shadow-sm">${escapeHtml(htmlContent)}</div>`;
+            } else {
+                wrapper.innerHTML = `
+                    <div class="bg-blue-600 text-white w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-[10px]">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-xl rounded-tl-none p-2.5 text-slate-700 shadow-sm max-w-[85%] leading-relaxed">${htmlContent}</div>
+                `;
+            }
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function generateBotResponse(query) {
+            const q = query.toLowerCase();
+
+            const allAgents = getAllKnownAgents();
+            const matchedAgent = allAgents.find(a => q.includes(a.toLowerCase()));
+            if (matchedAgent) {
+                const rows = filteredData.filter(r => r.agent.toLowerCase() === matchedAgent.toLowerCase());
+                if (rows.length === 0) {
+                    return `<strong>${escapeHtml(matchedAgent)}</strong> currently has <strong>0 records</strong> in the active filter view.`;
+                }
+                const ag = rows.reduce((a, r) => {
+                    a.olA += r.olAssigned; a.olR += r.olReleased; a.promo += r.promoReleased;
+                    a.rev += r.revisedOlReleased; a.offA += r.offboardAssigned; a.offI += r.offboardIssued;
+                    a.calls += r.connectedCalls; a.docs += r.docsReceived; a.wa += r.whatsappCleared;
+                    a.mails += r.mails; a.sel += r.selectionsAllClients; a.olAll += r.olAllClients;
+                    if (r.otherWorks) a.works.add(r.otherWorks);
+                    return a;
+                }, { olA: 0, olR: 0, promo: 0, rev: 0, offA: 0, offI: 0, calls: 0, docs: 0, wa: 0, mails: 0, sel: 0, olAll: 0, works: new Set() });
+
+                const worksText = ag.works.size > 0 ? escapeHtml([...ag.works].join(', ')) : 'None';
+                return `<strong>${escapeHtml(matchedAgent)}</strong> (${rows.length} logs):<br>
+                • Offer Letters: <strong>${ag.olR}</strong> released / ${ag.olA} assigned<br>
+                • Promotion: <strong>${ag.promo}</strong> | Revised OL: <strong>${ag.rev}</strong><br>
+                • Off-boarding: <strong>${ag.offI}</strong> issued / ${ag.offA} assigned<br>
+                • Calls Connected: <strong>${ag.calls}</strong> | Docs: <strong>${ag.docs}</strong> | WA: <strong>${ag.wa}</strong> | Mails: <strong>${ag.mails}</strong><br>
+                • All Clients Selections: <strong>${ag.sel}</strong> | OL (All Clients): <strong>${ag.olAll}</strong><br>
+                • Other Works: <strong>${worksText}</strong>`;
+            }
+
+            if (q.includes('pending') || q.includes('missing') || q.includes('not logged') || q.includes('absent')) {
+                if (currentMissingAgents.length === 0) {
+                    return `All <strong>${allAgents.length}</strong> HR agents have logged entries in the current date range!`;
+                }
+                return `<strong>Pending Agents (${currentMissingAgents.length}/${allAgents.length}):</strong><br>• ${currentMissingAgents.map(a => escapeHtml(a)).join('<br>• ')}`;
+            }
+
+            if (q.includes('team') || q.includes('agent list') || q.includes('employees') || q.includes('roster')) {
+                return `<strong>HR Operations Team (${allAgents.length} Agents):</strong><br>• ${allAgents.map(a => escapeHtml(a)).join('<br>• ')}`;
+            }
+
+            if (!filteredData || filteredData.length === 0) {
+                return "No records match the current filters (or Google Sheet hasn't synced yet). Try clicking <strong>All Time</strong> or checking your published CSV link.";
+            }
+
+            if (q.includes('other') || q.includes('work') || q.includes('task') || q.includes('note')) {
+                const works = filteredData.filter(r => r.otherWorks).map(r => `• <strong>${escapeHtml(r.agent)}</strong> (${escapeHtml(r.date)}): ${escapeHtml(r.otherWorks)}`);
+                if (works.length === 0) {
+                    return "No <strong>Other Works</strong> entries are logged in the current view.";
+                }
+                return `<strong>Other Works Logged (${works.length}):</strong><br>${works.slice(0, 10).join('<br>')}${works.length > 10 ? `<br><em>...and ${works.length - 10} more</em>` : ''}`;
+            }
+
+            const totals = filteredData.reduce((acc, r) => {
+                acc.olAssigned += r.olAssigned;
+                acc.olReleased += r.olReleased;
+                acc.promo += r.promoReleased;
+                acc.revisedOl += r.revisedOlReleased;
+                acc.offAssign += r.offboardAssigned;
+                acc.offIssue += r.offboardIssued;
+                acc.callsAssigned += r.callsAssigned;
+                acc.connected += r.connectedCalls;
+                acc.notConnected += r.notConnectedCalls;
+                acc.docs += r.docsReceived;
+                acc.wa += r.whatsappCleared;
+                acc.mails += r.mails;
+                acc.nw += r.notWorking;
+                acc.selAll += r.selectionsAllClients;
+                acc.olAll += r.olAllClients;
+                acc.ovD += r.overallSelectionsD;
+                acc.ovSS += r.overallSelectionsSS;
+                return acc;
+            }, {
+                olAssigned: 0, olReleased: 0, promo: 0, revisedOl: 0,
+                offAssign: 0, offIssue: 0, callsAssigned: 0, connected: 0,
+                notConnected: 0, docs: 0, wa: 0, mails: 0, nw: 0,
+                selAll: 0, olAll: 0, ovD: 0, ovSS: 0
+            });
+
+            if (q.includes('top') || q.includes('best') || q.includes('performer') || q.includes('highest')) {
+                const byAgent = {};
+                filteredData.forEach(r => {
+                    if (!byAgent[r.agent]) byAgent[r.agent] = { ol: 0, calls: 0, docs: 0 };
+                    byAgent[r.agent].ol += r.olReleased;
+                    byAgent[r.agent].calls += r.connectedCalls;
+                    byAgent[r.agent].docs += r.docsReceived;
+                });
+                const sorted = Object.entries(byAgent).sort((a, b) => b[1].ol - a[1].ol);
+                const [topName, topStats] = sorted[0];
+                return `🏆 <strong>Top Performer (by Offer Letters Released):</strong><br>
+                <strong>${escapeHtml(topName)}</strong> leads with <strong>${topStats.ol}</strong> offer letters released, <strong>${topStats.calls}</strong> connected calls, and <strong>${topStats.docs}</strong> documents processed.`;
+            }
+
+            if (q.includes('selection') || q.includes('client') || q.includes('overall')) {
+                return `<strong>All Clients Selections Summary:</strong><br>
+                • Selections Received From All Clients: <strong>${totals.selAll.toLocaleString()}</strong><br>
+                • OL Released from All Clients: <strong>${totals.olAll.toLocaleString()}</strong><br>
+                • Overall Selections (All Client) [d]: <strong>${totals.ovD.toLocaleString()}</strong><br>
+                • Overall Selections (All Client) [ss]: <strong>${totals.ovSS.toLocaleString()}</strong>`;
+            }
+
+            if (q.includes('off') || q.includes('exit') || q.includes('boarding')) {
+                return `<strong>Off-boarding Summary:</strong><br>
+                • Off-boarding Letter Assigned: <strong>${totals.offAssign.toLocaleString()}</strong><br>
+                • Off-boarding Letter Issued: <strong>${totals.offIssue.toLocaleString()}</strong>`;
+            }
+
+            if (q.includes('offer') || q.includes('promo') || q.includes('revised') || q.includes('letter') || q.includes('ol')) {
+                return `<strong>Letters Breakdown (${filteredData.length} records):</strong><br>
+                • Offer Letter Assigned: <strong>${totals.olAssigned.toLocaleString()}</strong><br>
+                • Offer Letter Released: <strong>${totals.olReleased.toLocaleString()}</strong><br>
+                • Promotion Letter Released: <strong>${totals.promo.toLocaleString()}</strong><br>
+                • Revised Offer Letter Released: <strong>${totals.revisedOl.toLocaleString()}</strong><br>
+                • OL Released from All Clients: <strong>${totals.olAll.toLocaleString()}</strong>`;
+            }
+
+            if (q.includes('call') || q.includes('connect')) {
+                const rate = totals.callsAssigned > 0 ? Math.round((totals.connected / totals.callsAssigned) * 100) : 0;
+                return `<strong>Call Performance:</strong><br>
+                • Total Calls Handled: <strong>${totals.callsAssigned.toLocaleString()}</strong><br>
+                • Connected: <strong>${totals.connected.toLocaleString()}</strong> (${rate}%)<br>
+                • Not Connected: <strong>${totals.notConnected.toLocaleString()}</strong>`;
+            }
+
+            if (q.includes('doc') || q.includes('whatsapp') || q.includes('wa') || q.includes('chat') || q.includes('mail')) {
+                return `<strong>Docs, WhatsApp & Mails:</strong><br>
+                • Documents Received: <strong>${totals.docs.toLocaleString()}</strong><br>
+                • WhatsApp Chats Cleared: <strong>${totals.wa.toLocaleString()}</strong><br>
+                • Mails: <strong>${totals.mails.toLocaleString()}</strong>`;
+            }
+
+            return `<strong>Current View Summary (${filteredData.length} records):</strong><br>
+            • Offer Letters: <strong>${totals.olReleased}</strong> released / ${totals.olAssigned} assigned<br>
+            • Promo: <strong>${totals.promo}</strong> | Revised OL: <strong>${totals.revisedOl}</strong><br>
+            • Off-boarding: <strong>${totals.offIssue}</strong> issued / ${totals.offAssign} assigned<br>
+            • Calls Connected: <strong>${totals.connected}</strong> / ${totals.callsAssigned}<br>
+            • Docs: <strong>${totals.docs}</strong> | WA: <strong>${totals.wa}</strong> | Mails: <strong>${totals.mails}</strong><br>
+            • All Clients Selections: <strong>${totals.selAll}</strong> | OL (All Clients): <strong>${totals.olAll}</strong>`;
+        }
+
+        function copyToClipboard(elementId, btnElement) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = btnElement.innerHTML;
+                btnElement.innerHTML = '<i class="fa-solid fa-check"></i> <span>Copied!</span>';
+                setTimeout(() => {
+                    btnElement.innerHTML = originalText;
+                }, 2000);
+            }).catch(err => {
+                alert('Failed to copy text: ' + err);
+            });
+        }
+
+        function escapeHtml(unsafe) {
+            return String(unsafe)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function exportTableToCSV(filename) {
+            let csv = [];
+            let rows = document.querySelectorAll("#content-daily table tr");
+            for (let i = 0; i < rows.length; i++) {
+                let row = [], cols = rows[i].querySelectorAll("td, th");
+                for (let j = 0; j < cols.length; j++) 
+                    row.push('"' + cols[j].innerText.replace(/"/g, '""') + '"');
+                csv.push(row.join(","));        
+            }
+            downloadCSV(csv.join("\n"), filename);
+        }
+
+        function downloadCSV(csv, filename) {
+            let csvFile = new Blob([csv], {type: "text/csv"});
+            let downloadLink = document.createElement("a");
+            downloadLink.download = filename;
+            downloadLink.href = window.URL.createObjectURL(csvFile);
+            downloadLink.style.display = "none";
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+        }
+    </script>
+</body>
+</html>
