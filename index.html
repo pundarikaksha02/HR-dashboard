@@ -42,7 +42,6 @@
     <!-- LOGIN & SIGN UP AUTHENTICATION OVERLAY -->
     <div id="authOverlay" class="fixed inset-0 bg-slate-900/95 backdrop-blur-sm z-[100] flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 space-y-5 my-auto">
-            <!-- Brand Header -->
             <div class="text-center space-y-1.5">
                 <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center mx-auto shadow-md">
                     <i class="fa-solid fa-chart-line text-lg"></i>
@@ -51,7 +50,6 @@
                 <p class="text-xs text-slate-500">Sign in or create an account to access the live dashboard</p>
             </div>
 
-            <!-- Login / Sign Up Switcher Tabs -->
             <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
                 <button type="button" onclick="switchAuthTab('login')" id="authTabLogin" class="py-2 rounded-lg bg-white text-blue-600 shadow-sm transition">
                     Login
@@ -61,7 +59,6 @@
                 </button>
             </div>
 
-            <!-- Feedback Alert -->
             <div id="authAlert" class="hidden text-xs px-3.5 py-2.5 rounded-xl font-medium"></div>
 
             <!-- LOGIN FORM -->
@@ -119,7 +116,7 @@
                 </div>
                 <div>
                     <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Role</label>
-                    <select id="signupRole" class="w-full border border-slate-300 rounded-xl text-xs px-3 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <select id="signupRole" class="w-full border-slate-300 rounded-xl text-xs px-3 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <option value="HR Operations Executive">HR Operations Executive</option>
                         <option value="HR Team Lead / Admin">HR Team Lead / Admin</option>
                     </select>
@@ -142,6 +139,201 @@
             </form>
         </div>
     </div>
+
+    <!-- STANDALONE AUTHENTICATION SCRIPT (WORKS ON HTTPS, MOBILE & LOCAL FILE) -->
+    <script>
+        const USERS_STORAGE_KEY = 'canwin_hr_users_db_v2';
+        const SESSION_USER_KEY = 'canwin_hr_active_user_v2';
+        const DEFAULT_ADMIN_EMAIL = 'admin@canwin.in';
+        const DEFAULT_ADMIN_PASS = 'Admin@123';
+
+        function simpleHash(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = ((hash << 5) - hash) + str.charCodeAt(i);
+                hash |= 0;
+            }
+            return 'h_' + Math.abs(hash).toString(16) + '_' + str.length;
+        }
+
+        function getRegisteredUsers() {
+            let users = [];
+            try {
+                users = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || '[]');
+            } catch (e) {
+                users = [];
+            }
+            if (!Array.isArray(users)) users = [];
+            if (!users.some(u => u.email && u.email.toLowerCase() === DEFAULT_ADMIN_EMAIL)) {
+                users.push({
+                    name: 'Canwin HR Admin',
+                    email: DEFAULT_ADMIN_EMAIL,
+                    role: 'HR Team Lead / Admin',
+                    passwordHash: simpleHash(DEFAULT_ADMIN_PASS)
+                });
+                try {
+                    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+                } catch (e) {}
+            }
+            return users;
+        }
+
+        function getActiveUser() {
+            let raw = null;
+            try {
+                raw = localStorage.getItem(SESSION_USER_KEY) || sessionStorage.getItem(SESSION_USER_KEY);
+            } catch (e) {}
+            if (!raw) return null;
+            try {
+                return JSON.parse(raw);
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function updateAuthUIState() {
+            const user = getActiveUser();
+            const overlay = document.getElementById('authOverlay');
+            const badge = document.getElementById('headerUserBadge');
+            const nameSpan = document.getElementById('headerUserName');
+
+            if (user) {
+                if (overlay) overlay.style.display = 'none';
+                if (badge && nameSpan) {
+                    nameSpan.innerText = user.name;
+                    badge.classList.remove('hidden');
+                    badge.classList.add('sm:flex');
+                }
+            } else {
+                if (overlay) overlay.style.display = 'flex';
+                if (badge) {
+                    badge.classList.add('hidden');
+                    badge.classList.remove('sm:flex');
+                }
+            }
+        }
+
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const tabLogin = document.getElementById('authTabLogin');
+            const tabSignup = document.getElementById('authTabSignup');
+            const alertBox = document.getElementById('authAlert');
+            alertBox.classList.add('hidden');
+
+            if (tab === 'signup') {
+                loginForm.classList.add('hidden');
+                signupForm.classList.remove('hidden');
+                tabSignup.className = 'py-2 rounded-lg bg-white text-blue-600 shadow-sm transition';
+                tabLogin.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-800 transition';
+            } else {
+                signupForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                tabLogin.className = 'py-2 rounded-lg bg-white text-blue-600 shadow-sm transition';
+                tabSignup.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-800 transition';
+            }
+        }
+
+        function showAuthAlert(message, isError = true) {
+            const alertBox = document.getElementById('authAlert');
+            alertBox.className = isError
+                ? 'text-xs px-3.5 py-2.5 rounded-xl font-medium bg-rose-50 text-rose-700 border border-rose-200'
+                : 'text-xs px-3.5 py-2.5 rounded-xl font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+            alertBox.innerText = message;
+        }
+
+        function togglePasswordVisibility(inputId, btnEl) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btnEl.innerHTML = '<i class="fa-regular fa-eye-slash"></i>';
+            } else {
+                input.type = 'password';
+                btnEl.innerHTML = '<i class="fa-regular fa-eye"></i>';
+            }
+        }
+
+        function fillDemoCredentials() {
+            document.getElementById('loginEmail').value = DEFAULT_ADMIN_EMAIL;
+            document.getElementById('loginPassword').value = DEFAULT_ADMIN_PASS;
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+            const password = document.getElementById('loginPassword').value;
+            const remember = document.getElementById('rememberMeCheck').checked;
+
+            const users = getRegisteredUsers();
+            const passHash = simpleHash(password);
+            const matched = users.find(u => u.email.toLowerCase() === email && u.passwordHash === passHash);
+
+            if (!matched) {
+                showAuthAlert('Invalid email or password. Click "Use Default Admin" or create an account in Sign Up.', true);
+                return;
+            }
+
+            const sessionPayload = JSON.stringify({ name: matched.name, email: matched.email, role: matched.role });
+            try {
+                if (remember) {
+                    localStorage.setItem(SESSION_USER_KEY, sessionPayload);
+                } else {
+                    sessionStorage.setItem(SESSION_USER_KEY, sessionPayload);
+                }
+            } catch (err) {}
+
+            document.getElementById('loginForm').reset();
+            document.getElementById('authAlert').classList.add('hidden');
+            updateAuthUIState();
+        }
+
+        function handleSignupSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim().toLowerCase();
+            const role = document.getElementById('signupRole').value;
+            const password = document.getElementById('signupPassword').value;
+            const confirm = document.getElementById('signupConfirm').value;
+
+            if (password !== confirm) {
+                showAuthAlert('Passwords do not match.', true);
+                return;
+            }
+
+            const users = getRegisteredUsers();
+            if (users.some(u => u.email.toLowerCase() === email)) {
+                showAuthAlert('An account with this email already exists. Switch to Login.', true);
+                return;
+            }
+
+            const passwordHash = simpleHash(password);
+            users.push({ name, email, role, passwordHash });
+            try {
+                localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+            } catch (err) {}
+
+            const sessionPayload = JSON.stringify({ name, email, role });
+            try {
+                localStorage.setItem(SESSION_USER_KEY, sessionPayload);
+            } catch (err) {}
+
+            document.getElementById('signupForm').reset();
+            document.getElementById('authAlert').classList.add('hidden');
+            updateAuthUIState();
+        }
+
+        function logoutUser() {
+            try {
+                localStorage.removeItem(SESSION_USER_KEY);
+                sessionStorage.removeItem(SESSION_USER_KEY);
+            } catch (err) {}
+            switchAuthTab('login');
+            updateAuthUIState();
+        }
+
+        getRegisteredUsers();
+        updateAuthUIState();
+    </script>
 
     <!-- Navigation Header -->
     <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
@@ -492,7 +684,6 @@
                 </div>
             </div>
 
-            <!-- Team Scorecard Table / Mobile Cards -->
             <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                 <div class="p-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 bg-slate-50/50">
                     <div>
@@ -520,7 +711,6 @@
                     </div>
                 </div>
 
-                <!-- Table View -->
                 <div id="dailyTableContainer" class="table-scroll-wrap">
                     <table id="dailyScorecardTable" class="min-w-full divide-y divide-slate-200 text-xs">
                         <thead class="text-slate-500 font-bold uppercase text-[10px]">
@@ -552,7 +742,6 @@
                     </table>
                 </div>
 
-                <!-- Compact Card View (Great for Mobile) -->
                 <div id="dailyCardsContainer" class="hidden p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 bg-slate-50/40"></div>
             </div>
         </div>
@@ -830,221 +1019,20 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
         </button>
     </div>
 
-    <!-- JAVASCRIPT LOGIC -->
+    <!-- DASHBOARD DATA & CHARTS SCRIPT -->
     <script>
-        // ================= LOGIN & SIGN UP AUTHENTICATION ENGINE =================
-        const USERS_STORAGE_KEY = 'canwin_hr_users_db_v1';
-        const SESSION_USER_KEY = 'canwin_hr_active_user_v1';
-        const DEFAULT_ADMIN_EMAIL = 'admin@canwin.in';
-        const DEFAULT_ADMIN_PASS = 'Admin@123';
-
-        async function hashPassword(plainText) {
-            if (window.crypto && window.crypto.subtle) {
-                const msgBuffer = new TextEncoder().encode(plainText);
-                const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-                const hashArray = Array.from(new Uint8Array(hashBuffer));
-                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-            }
-            return btoa(plainText);
-        }
-
-        async function getRegisteredUsers() {
-            let users = [];
-            try {
-                users = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || '[]');
-            } catch (e) {
-                users = [];
-            }
-            if (!users.some(u => u.email.toLowerCase() === DEFAULT_ADMIN_EMAIL)) {
-                const defaultHash = await hashPassword(DEFAULT_ADMIN_PASS);
-                users.push({
-                    name: 'Canwin HR Admin',
-                    email: DEFAULT_ADMIN_EMAIL,
-                    role: 'HR Team Lead / Admin',
-                    passwordHash: defaultHash
-                });
-                localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
-            }
-            return users;
-        }
-
-        function getActiveUser() {
-            const raw = localStorage.getItem(SESSION_USER_KEY) || sessionStorage.getItem(SESSION_USER_KEY);
-            if (!raw) return null;
-            try {
-                return JSON.parse(raw);
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function updateAuthUIState() {
-            const user = getActiveUser();
-            const overlay = document.getElementById('authOverlay');
-            const badge = document.getElementById('headerUserBadge');
-            const nameSpan = document.getElementById('headerUserName');
-
-            if (user) {
-                overlay.classList.add('hidden');
-                if (badge && nameSpan) {
-                    nameSpan.innerText = user.name;
-                    badge.classList.remove('hidden');
-                    badge.classList.add('sm:flex');
-                }
-            } else {
-                overlay.classList.remove('hidden');
-                if (badge) {
-                    badge.classList.add('hidden');
-                    badge.classList.remove('sm:flex');
-                }
-            }
-        }
-
-        function switchAuthTab(tab) {
-            const loginForm = document.getElementById('loginForm');
-            const signupForm = document.getElementById('signupForm');
-            const tabLogin = document.getElementById('authTabLogin');
-            const tabSignup = document.getElementById('authTabSignup');
-            const alertBox = document.getElementById('authAlert');
-            alertBox.classList.add('hidden');
-
-            if (tab === 'signup') {
-                loginForm.classList.add('hidden');
-                signupForm.classList.remove('hidden');
-                tabSignup.className = 'py-2 rounded-lg bg-white text-blue-600 shadow-sm transition';
-                tabLogin.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-800 transition';
-            } else {
-                signupForm.classList.add('hidden');
-                loginForm.classList.remove('hidden');
-                tabLogin.className = 'py-2 rounded-lg bg-white text-blue-600 shadow-sm transition';
-                tabSignup.className = 'py-2 rounded-lg text-slate-500 hover:text-slate-800 transition';
-            }
-        }
-
-        function showAuthAlert(message, isError = true) {
-            const alertBox = document.getElementById('authAlert');
-            alertBox.classList.remove('hidden', 'bg-rose-50', 'text-rose-700', 'border-rose-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
-            if (isError) {
-                alertBox.classList.add('bg-rose-50', 'text-rose-700', 'border', 'border-rose-200');
-            } else {
-                alertBox.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
-            }
-            alertBox.innerText = message;
-        }
-
-        function togglePasswordVisibility(inputId, btnEl) {
-            const input = document.getElementById(inputId);
-            if (input.type === 'password') {
-                input.type = 'text';
-                btnEl.innerHTML = '<i class="fa-regular fa-eye-slash"></i>';
-            } else {
-                input.type = 'password';
-                btnEl.innerHTML = '<i class="fa-regular fa-eye"></i>';
-            }
-        }
-
-        function fillDemoCredentials() {
-            document.getElementById('loginEmail').value = DEFAULT_ADMIN_EMAIL;
-            document.getElementById('loginPassword').value = DEFAULT_ADMIN_PASS;
-        }
-
-        async function handleLoginSubmit(e) {
-            e.preventDefault();
-            const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-            const password = document.getElementById('loginPassword').value;
-            const remember = document.getElementById('rememberMeCheck').checked;
-
-            const users = await getRegisteredUsers();
-            const passHash = await hashPassword(password);
-            const matched = users.find(u => u.email.toLowerCase() === email && u.passwordHash === passHash);
-
-            if (!matched) {
-                showAuthAlert('Invalid email or password. Please try again or Sign Up.', true);
-                return;
-            }
-
-            const sessionPayload = JSON.stringify({ name: matched.name, email: matched.email, role: matched.role });
-            if (remember) {
-                localStorage.setItem(SESSION_USER_KEY, sessionPayload);
-            } else {
-                sessionStorage.setItem(SESSION_USER_KEY, sessionPayload);
-            }
-
-            document.getElementById('loginForm').reset();
-            document.getElementById('authAlert').classList.add('hidden');
-            updateAuthUIState();
-        }
-
-        async function handleSignupSubmit(e) {
-            e.preventDefault();
-            const name = document.getElementById('signupName').value.trim();
-            const email = document.getElementById('signupEmail').value.trim().toLowerCase();
-            const role = document.getElementById('signupRole').value;
-            const password = document.getElementById('signupPassword').value;
-            const confirm = document.getElementById('signupConfirm').value;
-
-            if (password !== confirm) {
-                showAuthAlert('Passwords do not match.', true);
-                return;
-            }
-
-            const users = await getRegisteredUsers();
-            if (users.some(u => u.email.toLowerCase() === email)) {
-                showAuthAlert('An account with this email already exists. Please Login.', true);
-                return;
-            }
-
-            const passwordHash = await hashPassword(password);
-            const newUser = { name, email, role, passwordHash };
-            users.push(newUser);
-            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
-
-            const sessionPayload = JSON.stringify({ name, email, role });
-            localStorage.setItem(SESSION_USER_KEY, sessionPayload);
-
-            document.getElementById('signupForm').reset();
-            document.getElementById('authAlert').classList.add('hidden');
-            updateAuthUIState();
-        }
-
-        function logoutUser() {
-            localStorage.removeItem(SESSION_USER_KEY);
-            sessionStorage.removeItem(SESSION_USER_KEY);
-            switchAuthTab('login');
-            updateAuthUIState();
-        }
-
-        // Pre-configured HR Team Roster (All 21 Unique Agents)
         const DEFAULT_HR_AGENTS = [
-            'Balaji K',
-            'Bilgundhe Nikitha',
-            'Jabeer Khan',
-            'Lekhana A N',
-            'M S Prem',
-            'Manoj Kumar',
-            'Misba',
-            'Mohammad Afshan',
-            'Mohammad Farhan',
-            'Monika G',
-            'Nikitha Ramesh Rugi',
-            'P G Prem Kumar',
-            'Pasam Nitheesh Kumar',
-            'Prithi R',
-            'Priyanka',
-            'Pundarikaksha S',
-            'Roshan H R',
-            'Santoshi',
-            'Trisha R',
-            'Vijaykanth',
-            'Yuvaraju K'
+            'Balaji K', 'Bilgundhe Nikitha', 'Jabeer Khan', 'Lekhana A N', 'M S Prem',
+            'Manoj Kumar', 'Misba', 'Mohammad Afshan', 'Mohammad Farhan', 'Monika G',
+            'Nikitha Ramesh Rugi', 'P G Prem Kumar', 'Pasam Nitheesh Kumar', 'Prithi R',
+            'Priyanka', 'Pundarikaksha S', 'Roshan H R', 'Santoshi', 'Trisha R',
+            'Vijaykanth', 'Yuvaraju K'
         ];
 
-        // Live Published Google Sheets CSV Link
         const LIVE_CSV_PATH = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRhJy2W1pB6b7z6gHgf6Lu5S6Ri0T1MuRAPLP5yo5FSjJWmfNGZBab-xUsyNzrbq7jWORyTLzH8GJdB/pub?gid=1336393646&single=true&output=csv';
         const FALLBACK_CSV_PATH = 'data/ops_data.csv';
         const AUTO_REFRESH_INTERVAL_MS = 15000;
 
-        // Global State Management
         let rawData = [];
         let filteredData = [];
         let currentMissingAgents = [];
@@ -1057,7 +1045,6 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
         let onlyDuplicatesFilter = false;
         let dailyDisplayMode = 'table';
 
-        // Validation & Parsing Utilities
         function parseNumeric(val) {
             if (typeof val === 'number') return val;
             if (!val) return 0;
@@ -1066,8 +1053,6 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             return isNaN(num) ? 0 : num;
         }
 
-        // Extracts and sums all numbers from mixed text entries:
-        // e.g. "Flipkart Folders - 60 & Zenhrx FLipkart & Myntra Verification  - 3288" -> 3348
         function sumNumbersInText(val) {
             if (typeof val === 'number') return val;
             if (!val) return 0;
@@ -1080,9 +1065,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             const rowKeys = Object.keys(row);
             for (const target of possibleKeys) {
                 const foundKey = rowKeys.find(k => k.trim().toLowerCase() === target.toLowerCase());
-                if (foundKey !== undefined) {
-                    return row[foundKey];
-                }
+                if (foundKey !== undefined) return row[foundKey];
             }
             return '';
         }
@@ -1092,31 +1075,22 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             const rawDate = String(timestampStr).trim().split(' ')[0];
             if (/^\d{1,2}[\/-]\d{1,2}[\/-]\d{4}$/.test(rawDate)) {
                 const parts = rawDate.split(/[\/-]/);
-                const day = parts[0].padStart(2, '0');
-                const month = parts[1].padStart(2, '0');
-                const year = parts[2];
-                return `${year}-${month}-${day}`;
+                return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
             }
             return rawDate;
         }
 
         function getLocalISODate(dateObj) {
-            const y = dateObj.getFullYear();
-            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-            const d = String(dateObj.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
+            return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
         }
 
-        // Core App Initialization
-        document.addEventListener('DOMContentLoaded', async () => {
-            await getRegisteredUsers();
+        document.addEventListener('DOMContentLoaded', () => {
             updateAuthUIState();
             populateFilterDropdowns();
             updateMissingAgentsTracker();
             renderMonthlyView();
             setupEventListeners();
             initLiveCSVData();
-
             setInterval(() => initLiveCSVData(true), AUTO_REFRESH_INTERVAL_MS);
         });
 
@@ -1127,9 +1101,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                     const file = e.target.files[0];
                     if (file) {
                         const reader = new FileReader();
-                        reader.onload = function(event) {
-                            processCSVData(event.target.result);
-                        };
+                        reader.onload = function(event) { processCSVData(event.target.result); };
                         reader.readAsText(file);
                         e.target.value = '';
                     }
@@ -1139,32 +1111,20 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
 
         async function fetchCsvFromUrl(url) {
             const separator = url.includes('?') ? '&' : '?';
-            const response = await fetch(`${url}${separator}t=${new Date().getTime()}`, {
-                method: 'GET',
-                redirect: 'follow',
-                cache: 'no-store'
-            });
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status} — Could not fetch CSV`);
-            }
+            const response = await fetch(`${url}${separator}t=${new Date().getTime()}`, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+            if (!response.ok) throw new Error(`HTTP ${response.status} — Could not fetch CSV`);
             const csvText = await response.text();
-            if (!csvText || !csvText.trim() || csvText.trim().startsWith('<!DOCTYPE html')) {
-                throw new Error('Invalid CSV response');
-            }
+            if (!csvText || !csvText.trim() || csvText.trim().startsWith('<!DOCTYPE html')) throw new Error('Invalid CSV response');
             return csvText;
         }
 
         async function initLiveCSVData(silent = false) {
             const badge = document.getElementById('activeFiltersBadge');
-            if (!silent) {
-                badge.innerText = 'Syncing live Google Sheet...';
-            }
-
+            if (!silent) badge.innerText = 'Syncing live Google Sheet...';
             try {
                 const csvText = await fetchCsvFromUrl(LIVE_CSV_PATH);
                 processCSVData(csvText);
             } catch (primaryErr) {
-                console.warn('Primary live sync issue:', primaryErr.message);
                 try {
                     const fallbackCsv = await fetchCsvFromUrl(FALLBACK_CSV_PATH);
                     processCSVData(fallbackCsv);
@@ -1209,17 +1169,12 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                             overallSelectionsSS: parseNumeric(getRowValue(row, ['Overall Selections (All Client) [ss]']))
                         };
                     });
-
                     populateFilterDropdowns();
                     applyFilters();
-                },
-                error: function(err) {
-                    console.error('Error parsing CSV:', err.message);
                 }
             });
         }
 
-        // Quick View Preset Controls
         function highlightPresetButton(activeBtn) {
             document.querySelectorAll('.preset-btn').forEach(btn => {
                 btn.classList.remove('border-blue-600', 'bg-blue-600', 'text-white', 'shadow-sm');
@@ -1231,55 +1186,38 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             }
         }
 
-        function onManualDateChange() {
-            highlightPresetButton(null);
-            applyFilters();
-        }
+        function onManualDateChange() { highlightPresetButton(null); applyFilters(); }
 
         function setDatePreset(preset, btnEl) {
             highlightPresetButton(btnEl);
             const now = new Date();
             const startInput = document.getElementById('startDate');
             const endInput = document.getElementById('endDate');
-
             if (preset === 'today') {
-                const todayStr = getLocalISODate(now);
-                startInput.value = todayStr;
-                endInput.value = todayStr;
+                startInput.value = endInput.value = getLocalISODate(now);
             } else if (preset === 'yesterday') {
-                const yest = new Date(now);
-                yest.setDate(now.getDate() - 1);
-                const yestStr = getLocalISODate(yest);
-                startInput.value = yestStr;
-                endInput.value = yestStr;
+                const yest = new Date(now); yest.setDate(now.getDate() - 1);
+                startInput.value = endInput.value = getLocalISODate(yest);
             } else if (preset === 'week') {
-                const dayOfWeek = now.getDay();
-                const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-                const monday = new Date(now);
-                monday.setDate(now.getDate() - diffToMonday);
-                startInput.value = getLocalISODate(monday);
-                endInput.value = getLocalISODate(now);
+                const diff = now.getDay() === 0 ? 6 : now.getDay() - 1;
+                const monday = new Date(now); monday.setDate(now.getDate() - diff);
+                startInput.value = getLocalISODate(monday); endInput.value = getLocalISODate(now);
             } else if (preset === 'month') {
-                const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
-                startInput.value = getLocalISODate(firstDay);
+                startInput.value = getLocalISODate(new Date(now.getFullYear(), now.getMonth(), 1));
                 endInput.value = getLocalISODate(now);
             } else {
-                startInput.value = '';
-                endInput.value = '';
+                startInput.value = ''; endInput.value = '';
             }
             applyFilters();
         }
 
-        // UI & Filter Management (Deduplicated case-insensitively)
         function getAllKnownAgents() {
             const map = new Map();
             DEFAULT_HR_AGENTS.forEach(a => map.set(a.trim().toLowerCase(), a.trim()));
             rawData.forEach(item => {
                 if (item.agent && item.agent !== 'Unknown') {
                     const key = item.agent.trim().toLowerCase();
-                    if (!map.has(key)) {
-                        map.set(key, item.agent.trim());
-                    }
+                    if (!map.has(key)) map.set(key, item.agent.trim());
                 }
             });
             return [...map.values()].sort((a, b) => a.localeCompare(b));
@@ -1287,88 +1225,54 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
 
         function populateFilterDropdowns() {
             const agents = getAllKnownAgents();
-
             const agentSelect = document.getElementById('agentFilter');
-            const currentSelectedAgent = agentSelect.value;
+            const current = agentSelect.value;
             agentSelect.innerHTML = `<option value="all">All Agents (${agents.length})</option>`;
-            agents.forEach(a => {
-                agentSelect.innerHTML += `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`;
-            });
-            if (agents.includes(currentSelectedAgent)) agentSelect.value = currentSelectedAgent;
+            agents.forEach(a => { agentSelect.innerHTML += `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`; });
+            if (agents.includes(current)) agentSelect.value = current;
         }
 
-        function selectAgentFromPill(agentName) {
-            document.getElementById('agentFilter').value = agentName;
-            applyFilters();
-        }
-
-        function clearQuickSearch() {
-            document.getElementById('quickSearchInput').value = '';
-            applyFilters();
-        }
-
-        function toggleDuplicateOnlyFilter() {
-            onlyDuplicatesFilter = !onlyDuplicatesFilter;
-            applyFilters();
-        }
+        function selectAgentFromPill(agentName) { document.getElementById('agentFilter').value = agentName; applyFilters(); }
+        function clearQuickSearch() { document.getElementById('quickSearchInput').value = ''; applyFilters(); }
+        function toggleDuplicateOnlyFilter() { onlyDuplicatesFilter = !onlyDuplicatesFilter; applyFilters(); }
 
         function applyFilters() {
             const startDate = document.getElementById('startDate').value;
             const endDate = document.getElementById('endDate').value;
             const selectedAgent = document.getElementById('agentFilter').value;
-            const searchInput = document.getElementById('quickSearchInput');
-            const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
-            const clearSearchBtn = document.getElementById('clearSearchBtn');
-            if (clearSearchBtn) {
-                clearSearchBtn.classList.toggle('hidden', !searchTerm);
-            }
+            const searchTerm = (document.getElementById('quickSearchInput').value || '').trim().toLowerCase();
+            document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchTerm);
 
             let baseFiltered = rawData.filter(item => {
                 const matchStart = !startDate || (item.date !== 'Unknown' && item.date >= startDate);
                 const matchEnd = !endDate || (item.date !== 'Unknown' && item.date <= endDate);
                 const matchAgent = (selectedAgent === 'all' || item.agent.toLowerCase() === selectedAgent.toLowerCase());
-                const matchSearch = !searchTerm ||
-                    item.agent.toLowerCase().includes(searchTerm) ||
-                    (item.otherWorks && item.otherWorks.toLowerCase().includes(searchTerm));
+                const matchSearch = !searchTerm || item.agent.toLowerCase().includes(searchTerm) || (item.otherWorks && item.otherWorks.toLowerCase().includes(searchTerm));
                 return matchStart && matchEnd && matchAgent && matchSearch;
             });
 
             const pairCounts = {};
-            baseFiltered.forEach(r => {
-                const key = `${r.agent.toLowerCase()}__${r.date}`;
-                pairCounts[key] = (pairCounts[key] || 0) + 1;
-            });
-
-            const totalDuplicateRows = baseFiltered.filter(r => pairCounts[`${r.agent.toLowerCase()}__${r.date}`] > 1).length;
-            if (totalDuplicateRows === 0) onlyDuplicatesFilter = false;
+            baseFiltered.forEach(r => { const k = `${r.agent.toLowerCase()}__${r.date}`; pairCounts[k] = (pairCounts[k] || 0) + 1; });
+            const totalDup = baseFiltered.filter(r => pairCounts[`${r.agent.toLowerCase()}__${r.date}`] > 1).length;
+            if (totalDup === 0) onlyDuplicatesFilter = false;
 
             const dupBadge = document.getElementById('duplicateAlertBadge');
-            if (dupBadge) {
-                if (totalDuplicateRows > 0) {
-                    dupBadge.classList.remove('hidden');
-                    dupBadge.innerText = onlyDuplicatesFilter
-                        ? `Showing ${totalDuplicateRows} Duplicates (Click to Show All)`
-                        : `${totalDuplicateRows} Duplicate Logs`;
-                    dupBadge.className = onlyDuplicatesFilter
-                        ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-orange-600 text-white border border-orange-700 transition cursor-pointer'
-                        : 'text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 transition cursor-pointer';
-                } else {
-                    dupBadge.classList.add('hidden');
-                }
+            if (totalDup > 0) {
+                dupBadge.classList.remove('hidden');
+                dupBadge.innerText = onlyDuplicatesFilter ? `Showing ${totalDup} Duplicates (Click to Show All)` : `${totalDup} Duplicate Logs`;
+                dupBadge.className = onlyDuplicatesFilter
+                    ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-orange-600 text-white border border-orange-700 transition cursor-pointer'
+                    : 'text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 transition cursor-pointer';
+            } else {
+                dupBadge.classList.add('hidden');
             }
 
-            filteredData = onlyDuplicatesFilter
-                ? baseFiltered.filter(r => pairCounts[`${r.agent.toLowerCase()}__${r.date}`] > 1)
-                : baseFiltered;
+            filteredData = onlyDuplicatesFilter ? baseFiltered.filter(r => pairCounts[`${r.agent.toLowerCase()}__${r.date}`] > 1) : baseFiltered;
 
             const badges = [];
-            if (startDate && endDate) {
-                badges.push(startDate === endDate ? `Date: ${startDate}` : `Dates: ${startDate} to ${endDate}`);
-            } else if (startDate) {
-                badges.push(`From: ${startDate}`);
-            } else if (endDate) {
-                badges.push(`Until: ${endDate}`);
-            }
+            if (startDate && endDate) badges.push(startDate === endDate ? `Date: ${startDate}` : `Dates: ${startDate} to ${endDate}`);
+            else if (startDate) badges.push(`From: ${startDate}`);
+            else if (endDate) badges.push(`Until: ${endDate}`);
             if (selectedAgent !== 'all') badges.push(`Agent: ${selectedAgent}`);
             if (searchTerm) badges.push(`Search: "${searchTerm}"`);
             if (onlyDuplicatesFilter) badges.push('Duplicates Only');
@@ -1387,70 +1291,44 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             const endDate = document.getElementById('endDate').value;
             const allAgents = getAllKnownAgents();
 
-            const dateScopedRows = rawData.filter(item => {
-                const matchStart = !startDate || (item.date !== 'Unknown' && item.date >= startDate);
-                const matchEnd = !endDate || (item.date !== 'Unknown' && item.date <= endDate);
-                return matchStart && matchEnd;
-            });
-
-            const activeSet = new Set(dateScopedRows.map(r => r.agent.trim().toLowerCase()));
+            const dateScoped = rawData.filter(item => (!startDate || (item.date !== 'Unknown' && item.date >= startDate)) && (!endDate || (item.date !== 'Unknown' && item.date <= endDate)));
+            const activeSet = new Set(dateScoped.map(r => r.agent.trim().toLowerCase()));
             currentMissingAgents = allAgents.filter(a => !activeSet.has(a.toLowerCase()));
             const loggedCount = allAgents.length - currentMissingAgents.length;
 
+            document.getElementById('coverageLoggedText').innerText = `${loggedCount} / ${allAgents.length} Agents Logged`;
             const iconBox = document.getElementById('coverageIconBox');
-            const loggedText = document.getElementById('coverageLoggedText');
             const pendingBadge = document.getElementById('coveragePendingBadge');
             const copyBtn = document.getElementById('copyPendingBtn');
             const toggleBtn = document.getElementById('toggleMissingBtn');
             const drawer = document.getElementById('missingAgentsDrawer');
             const listEl = document.getElementById('missingAgentsList');
 
-            loggedText.innerText = `${loggedCount} / ${allAgents.length} Agents Logged`;
-
             if (currentMissingAgents.length === 0) {
                 iconBox.className = 'bg-emerald-50 text-emerald-600 p-2.5 rounded-lg flex-shrink-0';
                 iconBox.innerHTML = '<i class="fa-solid fa-user-check text-sm"></i>';
                 pendingBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200';
                 pendingBadge.innerText = '0 Pending';
-                copyBtn.classList.add('hidden');
-                toggleBtn.classList.add('hidden');
-                drawer.classList.add('hidden');
+                copyBtn.classList.add('hidden'); toggleBtn.classList.add('hidden'); drawer.classList.add('hidden');
             } else {
                 iconBox.className = 'bg-amber-50 text-amber-600 p-2.5 rounded-lg flex-shrink-0';
                 iconBox.innerHTML = '<i class="fa-solid fa-user-clock text-sm"></i>';
                 pendingBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200';
                 pendingBadge.innerText = `${currentMissingAgents.length} Pending`;
-                copyBtn.classList.remove('hidden');
-                toggleBtn.classList.remove('hidden');
-
-                listEl.innerHTML = currentMissingAgents
-                    .map(a => `<button onclick="selectAgentFromPill('${escapeHtml(a)}')" class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-full font-medium transition" title="Filter by ${escapeHtml(a)}">${escapeHtml(a)}</button>`)
-                    .join('');
-
-                if (missingListExpanded) {
-                    drawer.classList.remove('hidden');
-                    toggleBtn.innerHTML = `<span>Hide Names</span> <i class="fa-solid fa-chevron-up text-[10px]"></i>`;
-                } else {
-                    drawer.classList.add('hidden');
-                    toggleBtn.innerHTML = `<span>Show Names</span> <i class="fa-solid fa-chevron-down text-[10px]"></i>`;
-                }
+                copyBtn.classList.remove('hidden'); toggleBtn.classList.remove('hidden');
+                listEl.innerHTML = currentMissingAgents.map(a => `<button onclick="selectAgentFromPill('${escapeHtml(a)}')" class="text-[11px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-full font-medium transition">${escapeHtml(a)}</button>`).join('');
+                drawer.classList.toggle('hidden', !missingListExpanded);
+                toggleBtn.innerHTML = missingListExpanded ? `<span>Hide Names</span> <i class="fa-solid fa-chevron-up text-[10px]"></i>` : `<span>Show Names</span> <i class="fa-solid fa-chevron-down text-[10px]"></i>`;
             }
         }
 
-        function toggleMissingList() {
-            missingListExpanded = !missingListExpanded;
-            updateMissingAgentsTracker();
-        }
+        function toggleMissingList() { missingListExpanded = !missingListExpanded; updateMissingAgentsTracker(); }
 
         function copyPendingAgentsList(btnEl) {
-            if (!currentMissingAgents || currentMissingAgents.length === 0) return;
-            const startDate = document.getElementById('startDate').value;
-            const endDate = document.getElementById('endDate').value;
-            const label = startDate && endDate
-                ? (startDate === endDate ? startDate : `${startDate} to ${endDate}`)
-                : 'Selected Period';
-            const text = `*Pending HR Ops Submissions (${label}):*\n` + currentMissingAgents.map((a, idx) => `${idx + 1}. ${a}`).join('\n');
-
+            if (!currentMissingAgents.length) return;
+            const s = document.getElementById('startDate').value, e = document.getElementById('endDate').value;
+            const label = s && e ? (s === e ? s : `${s} to ${e}`) : 'Selected Period';
+            const text = `*Pending HR Ops Submissions (${label}):*\n` + currentMissingAgents.map((a, i) => `${i + 1}. ${a}`).join('\n');
             navigator.clipboard.writeText(text).then(() => {
                 const orig = btnEl.innerHTML;
                 btnEl.innerHTML = `<i class="fa-solid fa-check text-emerald-600"></i> <span>Copied (${currentMissingAgents.length})!</span>`;
@@ -1464,50 +1342,27 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             document.getElementById('agentFilter').value = 'all';
             document.getElementById('quickSearchInput').value = '';
             onlyDuplicatesFilter = false;
-            const allBtn = document.querySelectorAll('.preset-btn')[4];
-            highlightPresetButton(allBtn);
+            highlightPresetButton(document.querySelectorAll('.preset-btn')[4]);
             applyFilters();
         }
 
-        function resetDashboard() {
-            clearFilters();
-            initLiveCSVData(false);
-        }
+        function resetDashboard() { clearFilters(); initLiveCSVData(false); }
 
         function setDailyDisplayMode(mode) {
             dailyDisplayMode = mode;
-            const tableWrap = document.getElementById('dailyTableContainer');
-            const cardsWrap = document.getElementById('dailyCardsContainer');
-            const btnTable = document.getElementById('btnModeTable');
-            const btnCards = document.getElementById('btnModeCards');
-
-            if (mode === 'cards') {
-                tableWrap.classList.add('hidden');
-                cardsWrap.classList.remove('hidden');
-                btnCards.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition';
-                btnTable.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-            } else {
-                cardsWrap.classList.add('hidden');
-                tableWrap.classList.remove('hidden');
-                btnTable.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition';
-                btnCards.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
-            }
+            document.getElementById('dailyTableContainer').classList.toggle('hidden', mode === 'cards');
+            document.getElementById('dailyCardsContainer').classList.toggle('hidden', mode !== 'cards');
+            document.getElementById('btnModeTable').className = mode === 'table' ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition' : 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+            document.getElementById('btnModeCards').className = mode === 'cards' ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 text-white transition' : 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
         }
 
         function switchTab(tabId) {
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('border-blue-600', 'text-blue-600', 'font-semibold');
-                btn.classList.add('border-transparent', 'text-slate-500', 'font-medium');
-            });
-            document.querySelectorAll('.tab-content').forEach(content => {
-                content.classList.remove('active');
-            });
-
+            document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('border-blue-600', 'text-blue-600', 'font-semibold'); b.classList.add('border-transparent', 'text-slate-500', 'font-medium'); });
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             const activeBtn = document.getElementById(`tab-${tabId}`);
             activeBtn.classList.add('border-blue-600', 'text-blue-600', 'font-semibold');
             activeBtn.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
             document.getElementById(`content-${tabId}`).classList.add('active');
-
             setTimeout(() => {
                 if (lettersChartInstance) lettersChartInstance.resize();
                 if (callChartInstance) callChartInstance.resize();
@@ -1519,12 +1374,8 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
 
         function toggleModal(show) {
             const modal = document.getElementById('templateModal');
-            if (show) {
-                modal.classList.remove('hidden');
-                updateTemplatePlaceholders();
-            } else {
-                modal.classList.add('hidden');
-            }
+            if (show) { modal.classList.remove('hidden'); updateTemplatePlaceholders(); }
+            else modal.classList.add('hidden');
         }
 
         function openNoteModal(agent, date, text) {
@@ -1534,42 +1385,28 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             document.getElementById('noteModal').classList.remove('hidden');
         }
 
-        function closeNoteModal() {
-            document.getElementById('noteModal').classList.add('hidden');
-        }
+        function closeNoteModal() { document.getElementById('noteModal').classList.add('hidden'); }
 
-        // ================= INDIVIDUAL AGENT DEEP-DIVE DRAWER =================
         function openAgentDrawer(agentName) {
-            const startDate = document.getElementById('startDate').value;
-            const endDate = document.getElementById('endDate').value;
-
-            const agentRows = rawData.filter(item => {
-                const matchAgent = item.agent.toLowerCase() === agentName.toLowerCase();
-                const matchStart = !startDate || (item.date !== 'Unknown' && item.date >= startDate);
-                const matchEnd = !endDate || (item.date !== 'Unknown' && item.date <= endDate);
-                return matchAgent && matchStart && matchEnd;
-            });
-
-            const initials = agentName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
-            document.getElementById('drawerAgentInitials').innerText = initials || 'HR';
+            const s = document.getElementById('startDate').value, e = document.getElementById('endDate').value;
+            const agentRows = rawData.filter(item => item.agent.toLowerCase() === agentName.toLowerCase() && (!s || (item.date !== 'Unknown' && item.date >= s)) && (!e || (item.date !== 'Unknown' && item.date <= e)));
+            document.getElementById('drawerAgentInitials').innerText = agentName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() || 'HR';
             document.getElementById('drawerAgentName').innerText = agentName;
             document.getElementById('drawerAgentSubtitle').innerText = `${agentRows.length} submission(s) in selected date range`;
 
             const body = document.getElementById('drawerBody');
-            if (agentRows.length === 0) {
+            if (!agentRows.length) {
                 body.innerHTML = `<div class="p-6 text-center text-slate-500 bg-slate-50 rounded-xl border border-slate-200">No submissions logged by <strong>${escapeHtml(agentName)}</strong> in this date range.</div>`;
                 document.getElementById('agentDrawerOverlay').classList.remove('hidden');
                 return;
             }
 
             const sum = agentRows.reduce((a, r) => {
-                a.olA += r.olAssigned; a.olR += r.olReleased; a.promo += r.promoReleased;
-                a.rev += r.revisedOlReleased; a.offA += r.offboardAssigned; a.offI += r.offboardIssued;
-                a.callsA += r.callsAssigned; a.callsC += r.connectedCalls; a.docs += r.docsReceived;
-                a.wa += r.whatsappCleared; a.mails += r.mails; a.sel += r.selectionsAllClients;
-                a.olAll += r.olAllClients; a.otherNum += r.otherWorksNum;
+                a.olA += r.olAssigned; a.olR += r.olReleased; a.promo += r.promoReleased; a.rev += r.revisedOlReleased;
+                a.offA += r.offboardAssigned; a.offI += r.offboardIssued; a.callsA += r.callsAssigned; a.callsC += r.connectedCalls;
+                a.docs += r.docsReceived; a.wa += r.whatsappCleared; a.mails += r.mails; a.sel += r.selectionsAllClients; a.otherNum += r.otherWorksNum;
                 return a;
-            }, { olA: 0, olR: 0, promo: 0, rev: 0, offA: 0, offI: 0, callsA: 0, callsC: 0, docs: 0, wa: 0, mails: 0, sel: 0, olAll: 0, otherNum: 0 });
+            }, { olA: 0, olR: 0, promo: 0, rev: 0, offA: 0, offI: 0, callsA: 0, callsC: 0, docs: 0, wa: 0, mails: 0, sel: 0, otherNum: 0 });
 
             const olRate = sum.olA > 0 ? Math.round((sum.olR / sum.olA) * 100) : 0;
             const callRate = sum.callsA > 0 ? Math.round((sum.callsC / sum.callsA) * 100) : 0;
@@ -1594,163 +1431,83 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
 
             body.innerHTML = `
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="p-3 rounded-xl border border-slate-200 bg-blue-50/40">
-                        <p class="text-[10px] font-bold uppercase text-slate-400">Offer Letters Released</p>
-                        <p class="text-lg font-bold text-blue-700 mt-0.5">${sum.olR} <span class="text-xs font-normal text-slate-500">/ ${sum.olA} (${olRate}%)</span></p>
-                    </div>
-                    <div class="p-3 rounded-xl border border-slate-200 bg-emerald-50/40">
-                        <p class="text-[10px] font-bold uppercase text-slate-400">Connected Calls</p>
-                        <p class="text-lg font-bold text-emerald-700 mt-0.5">${sum.callsC} <span class="text-xs font-normal text-slate-500">/ ${sum.callsA} (${callRate}%)</span></p>
-                    </div>
-                    <div class="p-3 rounded-xl border border-slate-200 bg-amber-50/40">
-                        <p class="text-[10px] font-bold uppercase text-slate-400">Docs, Chats &amp; Other Works</p>
-                        <p class="text-sm font-bold text-slate-800 mt-0.5">${sum.docs} Docs &bull; ${sum.wa} WA &bull; ${sum.otherNum.toLocaleString()} Other</p>
-                    </div>
-                    <div class="p-3 rounded-xl border border-slate-200 bg-teal-50/40">
-                        <p class="text-[10px] font-bold uppercase text-slate-400">All Clients &amp; Letters</p>
-                        <p class="text-sm font-bold text-slate-800 mt-0.5">${sum.sel} Sel &bull; ${sum.promo} Promo &bull; ${sum.offI} Offboard</p>
-                    </div>
+                    <div class="p-3 rounded-xl border border-slate-200 bg-blue-50/40"><p class="text-[10px] font-bold uppercase text-slate-400">Offer Letters Released</p><p class="text-lg font-bold text-blue-700 mt-0.5">${sum.olR} <span class="text-xs font-normal text-slate-500">/ ${sum.olA} (${olRate}%)</span></p></div>
+                    <div class="p-3 rounded-xl border border-slate-200 bg-emerald-50/40"><p class="text-[10px] font-bold uppercase text-slate-400">Connected Calls</p><p class="text-lg font-bold text-emerald-700 mt-0.5">${sum.callsC} <span class="text-xs font-normal text-slate-500">/ ${sum.callsA} (${callRate}%)</span></p></div>
+                    <div class="p-3 rounded-xl border border-slate-200 bg-amber-50/40"><p class="text-[10px] font-bold uppercase text-slate-400">Docs, Chats &amp; Other</p><p class="text-sm font-bold text-slate-800 mt-0.5">${sum.docs} Docs &bull; ${sum.wa} WA &bull; ${sum.otherNum.toLocaleString()} Other</p></div>
+                    <div class="p-3 rounded-xl border border-slate-200 bg-teal-50/40"><p class="text-[10px] font-bold uppercase text-slate-400">Clients &amp; Letters</p><p class="text-sm font-bold text-slate-800 mt-0.5">${sum.sel} Sel &bull; ${sum.promo} Promo &bull; ${sum.offI} Offboard</p></div>
                 </div>
-                <div>
-                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Submission History</h4>
-                    <div class="space-y-2.5">${logsHtml}</div>
-                </div>
+                <div><h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Submission History</h4><div class="space-y-2.5">${logsHtml}</div></div>
             `;
-
             document.getElementById('agentDrawerOverlay').classList.remove('hidden');
         }
 
-        function closeAgentDrawer() {
-            document.getElementById('agentDrawerOverlay').classList.add('hidden');
-        }
+        function closeAgentDrawer() { document.getElementById('agentDrawerOverlay').classList.add('hidden'); }
 
-        // Main Dashboard UI Refresh Orchestrator
-        function refreshDashboardUI() {
-            updateKPICards();
-            renderDailyView();
-            renderWeeklyView();
-            renderMonthlyView();
-            updateTemplatePlaceholders();
-        }
+        function refreshDashboardUI() { updateKPICards(); renderDailyView(); renderWeeklyView(); renderMonthlyView(); updateTemplatePlaceholders(); }
 
-        // Calculation Engines (KPI Card shows only the summed number from Other Works)
         function updateKPICards() {
-            let totalOLAssigned = 0, totalOLReleased = 0;
-            let totalCalls = 0, totalConnected = 0;
-            let totalDocs = 0, totalWA = 0, totalMails = 0;
-            let totalPromo = 0, totalRevisedOL = 0;
-            let totalOffboardAssigned = 0, totalOffboardIssued = 0;
-            let totalSelAll = 0, totalOlAll = 0, totalOverallD = 0, totalOverallSS = 0;
-            let totalOtherWorksNum = 0;
+            let tOLAsg = 0, tOLRel = 0, tCalls = 0, tConn = 0, tDocs = 0, tWA = 0, tMails = 0;
+            let tPromo = 0, tRev = 0, tOffAsg = 0, tOffIss = 0, tSel = 0, tOlAll = 0, tOvD = 0, tOvSS = 0, tOtherNum = 0;
 
-            filteredData.forEach(row => {
-                totalOLAssigned += row.olAssigned;
-                totalOLReleased += row.olReleased;
-                totalCalls += row.callsAssigned;
-                totalConnected += row.connectedCalls;
-                totalDocs += row.docsReceived;
-                totalWA += row.whatsappCleared;
-                totalMails += row.mails;
-                totalPromo += row.promoReleased;
-                totalRevisedOL += row.revisedOlReleased;
-                totalOffboardAssigned += row.offboardAssigned;
-                totalOffboardIssued += row.offboardIssued;
-                totalSelAll += row.selectionsAllClients;
-                totalOlAll += row.olAllClients;
-                totalOverallD += row.overallSelectionsD;
-                totalOverallSS += row.overallSelectionsSS;
-                totalOtherWorksNum += row.otherWorksNum;
+            filteredData.forEach(r => {
+                tOLAsg += r.olAssigned; tOLRel += r.olReleased; tCalls += r.callsAssigned; tConn += r.connectedCalls;
+                tDocs += r.docsReceived; tWA += r.whatsappCleared; tMails += r.mails; tPromo += r.promoReleased;
+                tRev += r.revisedOlReleased; tOffAsg += r.offboardAssigned; tOffIss += r.offboardIssued;
+                tSel += r.selectionsAllClients; tOlAll += r.olAllClients; tOvD += r.overallSelectionsD; tOvSS += r.overallSelectionsSS;
+                tOtherNum += r.otherWorksNum;
             });
 
-            const pendingOL = Math.max(0, totalOLAssigned - totalOLReleased);
-            const olReleaseRate = totalOLAssigned > 0 ? Math.round((totalOLReleased / totalOLAssigned) * 100) : 0;
-            const callConnectRate = totalCalls > 0 ? Math.round((totalConnected / totalCalls) * 100) : 0;
-            const offboardRate = totalOffboardAssigned > 0 ? Math.round((totalOffboardIssued / totalOffboardAssigned) * 100) : 0;
-
-            document.getElementById('stat-ol-assigned').innerText = totalOLAssigned.toLocaleString();
-            document.getElementById('stat-ol-pending').innerText = pendingOL.toLocaleString();
-            document.getElementById('stat-ol-released').innerText = totalOLReleased.toLocaleString();
-            document.getElementById('stat-ol-rate').innerText = `${olReleaseRate}%`;
-            document.getElementById('stat-calls').innerText = totalCalls.toLocaleString();
-            document.getElementById('stat-connected').innerText = totalConnected.toLocaleString();
-            document.getElementById('stat-call-rate').innerText = `${callConnectRate}%`;
-            document.getElementById('stat-docs').innerText = totalDocs.toLocaleString();
-            document.getElementById('stat-whatsapp').innerText = totalWA.toLocaleString();
-
-            document.getElementById('stat-promo').innerText = totalPromo.toLocaleString();
-            document.getElementById('stat-revised-ol').innerText = totalRevisedOL.toLocaleString();
-            document.getElementById('stat-offboard-assigned').innerText = totalOffboardAssigned.toLocaleString();
-            document.getElementById('stat-offboard-issued').innerText = totalOffboardIssued.toLocaleString();
-            document.getElementById('stat-offboard-rate').innerText = `${offboardRate}%`;
-
-            document.getElementById('stat-mails-card').innerText = totalMails.toLocaleString();
-            document.getElementById('stat-selections-received').innerText = totalSelAll.toLocaleString();
-            document.getElementById('stat-ol-all-clients').innerText = totalOlAll.toLocaleString();
-            document.getElementById('stat-overall-d').innerText = totalOverallD.toLocaleString();
-            document.getElementById('stat-overall-ss').innerText = totalOverallSS.toLocaleString();
-
-            document.getElementById('stat-other-works-count').innerText = totalOtherWorksNum.toLocaleString();
+            document.getElementById('stat-ol-assigned').innerText = tOLAsg.toLocaleString();
+            document.getElementById('stat-ol-pending').innerText = Math.max(0, tOLAsg - tOLRel).toLocaleString();
+            document.getElementById('stat-ol-released').innerText = tOLRel.toLocaleString();
+            document.getElementById('stat-ol-rate').innerText = `${tOLAsg > 0 ? Math.round((tOLRel / tOLAsg) * 100) : 0}%`;
+            document.getElementById('stat-calls').innerText = tCalls.toLocaleString();
+            document.getElementById('stat-connected').innerText = tConn.toLocaleString();
+            document.getElementById('stat-call-rate').innerText = `${tCalls > 0 ? Math.round((tConn / tCalls) * 100) : 0}%`;
+            document.getElementById('stat-docs').innerText = tDocs.toLocaleString();
+            document.getElementById('stat-whatsapp').innerText = tWA.toLocaleString();
+            document.getElementById('stat-promo').innerText = tPromo.toLocaleString();
+            document.getElementById('stat-revised-ol').innerText = tRev.toLocaleString();
+            document.getElementById('stat-offboard-assigned').innerText = tOffAsg.toLocaleString();
+            document.getElementById('stat-offboard-issued').innerText = tOffIss.toLocaleString();
+            document.getElementById('stat-offboard-rate').innerText = `${tOffAsg > 0 ? Math.round((tOffIss / tOffAsg) * 100) : 0}%`;
+            document.getElementById('stat-mails-card').innerText = tMails.toLocaleString();
+            document.getElementById('stat-selections-received').innerText = tSel.toLocaleString();
+            document.getElementById('stat-ol-all-clients').innerText = tOlAll.toLocaleString();
+            document.getElementById('stat-overall-d').innerText = tOvD.toLocaleString();
+            document.getElementById('stat-overall-ss').innerText = tOvSS.toLocaleString();
+            document.getElementById('stat-other-works-count').innerText = tOtherNum.toLocaleString();
         }
 
-        // Render Daily View (Table reflects exact sheet text in Other Works; Grand Total sums extracted numbers)
         function renderDailyView() {
             const tbody = document.getElementById('table-daily-body');
             const tfoot = document.getElementById('table-daily-foot');
             const cardsContainer = document.getElementById('dailyCardsContainer');
-            tbody.innerHTML = '';
-            cardsContainer.innerHTML = '';
+            tbody.innerHTML = ''; cardsContainer.innerHTML = '';
 
             const pairCounts = {};
-            filteredData.forEach(r => {
-                const key = `${r.agent.toLowerCase()}__${r.date}`;
-                pairCounts[key] = (pairCounts[key] || 0) + 1;
-            });
+            filteredData.forEach(r => { const k = `${r.agent.toLowerCase()}__${r.date}`; pairCounts[k] = (pairCounts[k] || 0) + 1; });
 
-            const grand = {
-                olAssigned: 0, olReleased: 0, promo: 0, revisedOl: 0,
-                offAssign: 0, offIssue: 0, callsAssigned: 0, connected: 0,
-                notConnected: 0, docs: 0, wa: 0, mails: 0, nw: 0,
-                selAll: 0, olAll: 0, ovD: 0, ovSS: 0, otherWorksNum: 0
-            };
+            const grand = { olAssigned: 0, olReleased: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, callsAssigned: 0, connected: 0, notConnected: 0, docs: 0, wa: 0, mails: 0, nw: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0, otherWorksNum: 0 };
 
             filteredData.forEach(row => {
-                const key = `${row.agent.toLowerCase()}__${row.date}`;
-                const isDup = pairCounts[key] > 1;
-
-                grand.olAssigned += row.olAssigned;
-                grand.olReleased += row.olReleased;
-                grand.promo += row.promoReleased;
-                grand.revisedOl += row.revisedOlReleased;
-                grand.offAssign += row.offboardAssigned;
-                grand.offIssue += row.offboardIssued;
-                grand.callsAssigned += row.callsAssigned;
-                grand.connected += row.connectedCalls;
-                grand.notConnected += row.notConnectedCalls;
-                grand.docs += row.docsReceived;
-                grand.wa += row.whatsappCleared;
-                grand.mails += row.mails;
-                grand.nw += row.notWorking;
-                grand.selAll += row.selectionsAllClients;
-                grand.olAll += row.olAllClients;
-                grand.ovD += row.overallSelectionsD;
-                grand.ovSS += row.overallSelectionsSS;
-                grand.otherWorksNum += row.otherWorksNum;
+                const isDup = pairCounts[`${row.agent.toLowerCase()}__${row.date}`] > 1;
+                grand.olAssigned += row.olAssigned; grand.olReleased += row.olReleased; grand.promo += row.promoReleased;
+                grand.revisedOl += row.revisedOlReleased; grand.offAssign += row.offboardAssigned; grand.offIssue += row.offboardIssued;
+                grand.callsAssigned += row.callsAssigned; grand.connected += row.connectedCalls; grand.notConnected += row.notConnectedCalls;
+                grand.docs += row.docsReceived; grand.wa += row.whatsappCleared; grand.mails += row.mails; grand.nw += row.notWorking;
+                grand.selAll += row.selectionsAllClients; grand.olAll += row.olAllClients; grand.ovD += row.overallSelectionsD;
+                grand.ovSS += row.overallSelectionsSS; grand.otherWorksNum += row.otherWorksNum;
 
                 const tr = document.createElement('tr');
                 tr.className = isDup ? "bg-amber-50/40 hover:bg-amber-50 transition" : "hover:bg-slate-50 transition";
-                
-                const dupTag = isDup
-                    ? `<span class="ml-1.5 px-1.5 py-0.5 text-[9px] font-bold rounded bg-orange-100 text-orange-700 border border-orange-200" title="Multiple entries logged by this agent on ${escapeHtml(row.date)}">Duplicate?</span>`
-                    : '';
-
+                const dupTag = isDup ? `<span class="ml-1.5 px-1.5 py-0.5 text-[9px] font-bold rounded bg-orange-100 text-orange-700 border border-orange-200">Duplicate?</span>` : '';
                 const otherWorkCell = row.otherWorks
                     ? `<button onclick="openNoteModal(${JSON.stringify(row.agent)}, ${JSON.stringify(row.date)}, ${JSON.stringify(row.otherWorks)})" class="text-left text-slate-700 hover:text-blue-600 hover:underline max-w-[220px] truncate block" title="${escapeHtml(row.otherWorks)}">${escapeHtml(row.otherWorks)}</button>`
                     : `<span class="text-slate-400">-</span>`;
 
                 tr.innerHTML = `
-                    <td class="px-3 py-3 font-semibold text-slate-800 whitespace-nowrap sticky-col">
-                        <button onclick="openAgentDrawer(${JSON.stringify(row.agent)})" class="hover:text-blue-600 hover:underline text-left font-semibold">${escapeHtml(row.agent)}</button>${dupTag}
-                    </td>
+                    <td class="px-3 py-3 font-semibold text-slate-800 whitespace-nowrap sticky-col"><button onclick="openAgentDrawer(${JSON.stringify(row.agent)})" class="hover:text-blue-600 hover:underline text-left font-semibold">${escapeHtml(row.agent)}</button>${dupTag}</td>
                     <td class="px-3 py-3 text-center text-slate-500 whitespace-nowrap">${escapeHtml(row.date)}</td>
                     <td class="px-3 py-3 text-center text-slate-600">${row.olAssigned}</td>
                     <td class="px-3 py-3 text-center font-bold text-blue-600">${row.olReleased}</td>
@@ -1776,10 +1533,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                 const card = document.createElement('div');
                 card.className = `p-4 rounded-xl border ${isDup ? 'border-orange-300 bg-amber-50/40' : 'border-slate-200 bg-white'} shadow-sm space-y-2.5 text-xs`;
                 card.innerHTML = `
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                        <button onclick="openAgentDrawer(${JSON.stringify(row.agent)})" class="font-bold text-slate-900 hover:text-blue-600 text-left text-sm">${escapeHtml(row.agent)}${dupTag}</button>
-                        <span class="text-[11px] text-slate-400 font-medium">${escapeHtml(row.date)}</span>
-                    </div>
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2"><button onclick="openAgentDrawer(${JSON.stringify(row.agent)})" class="font-bold text-slate-900 hover:text-blue-600 text-left text-sm">${escapeHtml(row.agent)}${dupTag}</button><span class="text-[11px] text-slate-400 font-medium">${escapeHtml(row.date)}</span></div>
                     <div class="grid grid-cols-3 gap-2 text-[11px]">
                         <div class="bg-slate-50 p-2 rounded-lg"><span class="text-slate-400 block text-[9px] uppercase">OL Rel/Asg</span><strong class="text-blue-600">${row.olReleased}</strong> / ${row.olAssigned}</div>
                         <div class="bg-slate-50 p-2 rounded-lg"><span class="text-slate-400 block text-[9px] uppercase">Calls Conn</span><strong class="text-emerald-600">${row.connectedCalls}</strong> / ${row.callsAssigned}</div>
@@ -1788,7 +1542,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
                         <div class="bg-slate-50 p-2 rounded-lg"><span class="text-slate-400 block text-[9px] uppercase">Offboard</span><strong class="text-rose-600">${row.offboardIssued}</strong> / ${row.offboardAssigned}</div>
                         <div class="bg-slate-50 p-2 rounded-lg"><span class="text-slate-400 block text-[9px] uppercase">Sel / Mails</span><strong class="text-teal-600">${row.selectionsAllClients}</strong> / <strong>${row.mails}</strong></div>
                     </div>
-                    ${row.otherWorks ? `<div class="text-[11px] text-slate-700 bg-lime-50/70 border border-lime-200 rounded-lg p-2"><strong>Other Works (${row.otherWorksNum.toLocaleString()}):</strong> ${escapeHtml(row.otherWorks)}</div>` : ''}
+                    ${row.otherWorks ? `<div class="text-[11px] text-slate-700 bg-lime-50/70 border border-lime-200 rounded-lg p-2"><strong>Other Works:</strong> ${escapeHtml(row.otherWorks)}</div>` : ''}
                 `;
                 cardsContainer.appendChild(card);
             });
@@ -1822,94 +1576,40 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             if (callChartInstance) callChartInstance.destroy();
             if (topPerformersChartInstance) topPerformersChartInstance.destroy();
 
-            const lettersCtx = document.getElementById('lettersChart').getContext('2d');
-            lettersChartInstance = new Chart(lettersCtx, {
+            lettersChartInstance = new Chart(document.getElementById('lettersChart').getContext('2d'), {
                 type: 'bar',
-                data: {
-                    labels: ['OL Assigned', 'OL Released', 'Promo Released', 'Revised OL', 'Off-boarding Issued'],
-                    datasets: [{
-                        label: 'Letter Volume',
-                        data: [grand.olAssigned, grand.olReleased, grand.promo, grand.revisedOl, grand.offIssue],
-                        backgroundColor: ['#2563eb', '#0ea5e9', '#4f46e5', '#0891b2', '#f43f5e'],
-                        borderRadius: 4
-                    }]
-                },
+                data: { labels: ['OL Assigned', 'OL Released', 'Promo Released', 'Revised OL', 'Off-boarding Issued'], datasets: [{ label: 'Letter Volume', data: [grand.olAssigned, grand.olReleased, grand.promo, grand.revisedOl, grand.offIssue], backgroundColor: ['#2563eb', '#0ea5e9', '#4f46e5', '#0891b2', '#f43f5e'], borderRadius: 4 }] },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: 'Letters & Off-boarding Volume', font: { size: 11 } } } }
             });
 
-            const callCtx = document.getElementById('callStatusChart').getContext('2d');
-            callChartInstance = new Chart(callCtx, {
+            callChartInstance = new Chart(document.getElementById('callStatusChart').getContext('2d'), {
                 type: 'doughnut',
-                data: {
-                    labels: ['Connected Calls', 'Not Connected Calls'],
-                    datasets: [{ data: [grand.connected, grand.notConnected], backgroundColor: ['#10b981', '#f43f5e'], borderWidth: 0 }]
-                },
+                data: { labels: ['Connected Calls', 'Not Connected Calls'], datasets: [{ data: [grand.connected, grand.notConnected], backgroundColor: ['#10b981', '#f43f5e'], borderWidth: 0 }] },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }, title: { display: true, text: 'Call Connection Ratio', font: { size: 11 } } } }
             });
 
             const metricKey = document.getElementById('leaderboardMetric').value || 'olReleased';
-            const metricLabels = {
-                olReleased: 'Offer Letters Released',
-                connectedCalls: 'Connected Calls',
-                docsReceived: 'Documents Received',
-                selectionsAllClients: 'Selections (All Clients)',
-                otherWorksNum: 'Other Works'
-            };
+            const metricLabels = { olReleased: 'Offer Letters Released', connectedCalls: 'Connected Calls', docsReceived: 'Documents Received', selectionsAllClients: 'Selections (All Clients)', otherWorksNum: 'Other Works' };
             const agentTotals = {};
-            filteredData.forEach(r => {
-                agentTotals[r.agent] = (agentTotals[r.agent] || 0) + (r[metricKey] || 0);
-            });
-            const top5 = Object.entries(agentTotals)
-                .sort((a, b) => b[1] - a[1])
-                .slice(0, 5);
+            filteredData.forEach(r => { agentTotals[r.agent] = (agentTotals[r.agent] || 0) + (r[metricKey] || 0); });
+            const top5 = Object.entries(agentTotals).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
-            const topCtx = document.getElementById('topPerformersChart').getContext('2d');
-            topPerformersChartInstance = new Chart(topCtx, {
+            topPerformersChartInstance = new Chart(document.getElementById('topPerformersChart').getContext('2d'), {
                 type: 'bar',
-                data: {
-                    labels: top5.map(item => item[0]),
-                    datasets: [{
-                        label: metricLabels[metricKey],
-                        data: top5.map(item => item[1]),
-                        backgroundColor: ['#1d4ed8', '#2563eb', '#3b82f6', '#60a5fa', '#93c5fd'],
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    indexAxis: 'y',
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        title: { display: true, text: `Top 5 Agents — ${metricLabels[metricKey]}`, font: { size: 11 } }
-                    },
-                    scales: { x: { beginAtZero: true } }
-                }
+                data: { labels: top5.map(i => i[0]), datasets: [{ label: metricLabels[metricKey], data: top5.map(i => i[1]), backgroundColor: ['#1d4ed8', '#2563eb', '#3b82f6', '#60a5fa', '#93c5fd'], borderRadius: 4 }] },
+                options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, title: { display: true, text: `Top 5 Agents — ${metricLabels[metricKey]}`, font: { size: 11 } } }, scales: { x: { beginAtZero: true } } }
             });
         }
 
-        // Render Weekly View
         function renderWeeklyView() {
             const dailyMap = {};
             filteredData.forEach(row => {
-                if (!dailyMap[row.date]) {
-                    dailyMap[row.date] = { olAssigned: 0, ol: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, totalCalls: 0, calls: 0, docs: 0, wa: 0, mails: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0, otherWorksNum: 0 };
-                }
-                dailyMap[row.date].olAssigned += row.olAssigned;
-                dailyMap[row.date].ol += row.olReleased;
-                dailyMap[row.date].promo += row.promoReleased;
-                dailyMap[row.date].revisedOl += row.revisedOlReleased;
-                dailyMap[row.date].offAssign += row.offboardAssigned;
-                dailyMap[row.date].offIssue += row.offboardIssued;
-                dailyMap[row.date].totalCalls += row.callsAssigned;
-                dailyMap[row.date].calls += row.connectedCalls;
-                dailyMap[row.date].docs += row.docsReceived;
-                dailyMap[row.date].wa += row.whatsappCleared;
-                dailyMap[row.date].mails += row.mails;
-                dailyMap[row.date].selAll += row.selectionsAllClients;
-                dailyMap[row.date].olAll += row.olAllClients;
-                dailyMap[row.date].ovD += row.overallSelectionsD;
-                dailyMap[row.date].ovSS += row.overallSelectionsSS;
+                if (!dailyMap[row.date]) dailyMap[row.date] = { olAssigned: 0, ol: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, totalCalls: 0, calls: 0, docs: 0, wa: 0, mails: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0, otherWorksNum: 0 };
+                dailyMap[row.date].olAssigned += row.olAssigned; dailyMap[row.date].ol += row.olReleased; dailyMap[row.date].promo += row.promoReleased;
+                dailyMap[row.date].revisedOl += row.revisedOlReleased; dailyMap[row.date].offAssign += row.offboardAssigned; dailyMap[row.date].offIssue += row.offboardIssued;
+                dailyMap[row.date].totalCalls += row.callsAssigned; dailyMap[row.date].calls += row.connectedCalls; dailyMap[row.date].docs += row.docsReceived;
+                dailyMap[row.date].wa += row.whatsappCleared; dailyMap[row.date].mails += row.mails; dailyMap[row.date].selAll += row.selectionsAllClients;
+                dailyMap[row.date].olAll += row.olAllClients; dailyMap[row.date].ovD += row.overallSelectionsD; dailyMap[row.date].ovSS += row.overallSelectionsSS;
                 dailyMap[row.date].otherWorksNum += row.otherWorksNum;
             });
 
@@ -1923,7 +1623,6 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             sortedDates.forEach(date => {
                 const d = dailyMap[date];
                 Object.keys(wGrand).forEach(k => wGrand[k] += d[k]);
-
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-slate-50 transition";
                 tr.innerHTML = `
@@ -1971,8 +1670,7 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             `;
 
             if (weeklyChartInstance) weeklyChartInstance.destroy();
-            const weeklyCtx = document.getElementById('weeklyTrendsChart').getContext('2d');
-            weeklyChartInstance = new Chart(weeklyCtx, {
+            weeklyChartInstance = new Chart(document.getElementById('weeklyTrendsChart').getContext('2d'), {
                 type: 'line',
                 data: {
                     labels: sortedDates,
@@ -1986,11 +1684,242 @@ Reporting Period: <span class="template-var" data-var="weekRange">[Week Date Ran
             });
         }
 
-        // Render Monthly View (Table reflects exact sheet text in Other Works; Grand Total sums extracted numbers)
         function renderMonthlyView() {
             const selectedAgent = document.getElementById('agentFilter').value;
             const agentSummary = {};
-
             const rosterToShow = selectedAgent === 'all' ? getAllKnownAgents() : [selectedAgent];
-            rosterToShow.forEach(agentName => {
-                agentSummary[agentName] = { olAssigned: 0, ol:
+
+            rosterToShow.forEach(a => {
+                agentSummary[a] = { olAssigned: 0, ol: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, calls: 0, docs: 0, wa: 0, mails: 0, nw: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0, otherWorksNum: 0, otherWorksSet: new Set() };
+            });
+
+            filteredData.forEach(row => {
+                const matchedKey = Object.keys(agentSummary).find(k => k.toLowerCase() === row.agent.toLowerCase()) || row.agent;
+                if (!agentSummary[matchedKey]) {
+                    agentSummary[matchedKey] = { olAssigned: 0, ol: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, calls: 0, docs: 0, wa: 0, mails: 0, nw: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0, otherWorksNum: 0, otherWorksSet: new Set() };
+                }
+                agentSummary[matchedKey].olAssigned += row.olAssigned; agentSummary[matchedKey].ol += row.olReleased;
+                agentSummary[matchedKey].promo += row.promoReleased; agentSummary[matchedKey].revisedOl += row.revisedOlReleased;
+                agentSummary[matchedKey].offAssign += row.offboardAssigned; agentSummary[matchedKey].offIssue += row.offboardIssued;
+                agentSummary[matchedKey].calls += row.connectedCalls; agentSummary[matchedKey].docs += row.docsReceived;
+                agentSummary[matchedKey].wa += row.whatsappCleared; agentSummary[matchedKey].mails += row.mails;
+                agentSummary[matchedKey].nw += row.notWorking; agentSummary[matchedKey].selAll += row.selectionsAllClients;
+                agentSummary[matchedKey].olAll += row.olAllClients; agentSummary[matchedKey].ovD += row.overallSelectionsD;
+                agentSummary[matchedKey].ovSS += row.overallSelectionsSS; agentSummary[matchedKey].otherWorksNum += row.otherWorksNum;
+                if (row.otherWorks) agentSummary[matchedKey].otherWorksSet.add(row.otherWorks);
+            });
+
+            const tbody = document.getElementById('table-monthly-body');
+            const tfoot = document.getElementById('table-monthly-foot');
+            tbody.innerHTML = '';
+
+            const mGrand = { olAssigned: 0, ol: 0, promo: 0, revisedOl: 0, offAssign: 0, offIssue: 0, calls: 0, docs: 0, wa: 0, mails: 0, nw: 0, selAll: 0, olAll: 0, ovD: 0, ovSS: 0, otherWorksNum: 0 };
+            const sortedAgents = Object.keys(agentSummary).sort((a, b) => a.localeCompare(b));
+
+            sortedAgents.forEach(agent => {
+                const s = agentSummary[agent];
+                Object.keys(mGrand).forEach(k => mGrand[k] += s[k]);
+                const combinedOther = s.otherWorksSet.size > 0 ? [...s.otherWorksSet].join(' | ') : '';
+                const otherWorkCell = combinedOther
+                    ? `<button onclick="openNoteModal(${JSON.stringify(agent)}, 'Cumulative Summary', ${JSON.stringify(combinedOther)})" class="text-left text-slate-700 hover:text-blue-600 hover:underline max-w-[220px] truncate block" title="${escapeHtml(combinedOther)}">${escapeHtml(combinedOther)}</button>`
+                    : `<span class="text-slate-400">-</span>`;
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="px-3 py-3 font-bold text-slate-800 whitespace-nowrap sticky-col"><button onclick="openAgentDrawer(${JSON.stringify(agent)})" class="hover:text-blue-600 hover:underline text-left font-bold">${escapeHtml(agent)}</button></td>
+                    <td class="px-3 py-3 text-center text-slate-600">${s.olAssigned}</td>
+                    <td class="px-3 py-3 text-center font-bold text-blue-600">${s.ol}</td>
+                    <td class="px-3 py-3 text-center font-bold text-indigo-600">${s.promo}</td>
+                    <td class="px-3 py-3 text-center font-bold text-cyan-600">${s.revisedOl}</td>
+                    <td class="px-3 py-3 text-center text-orange-600">${s.offAssign}</td>
+                    <td class="px-3 py-3 text-center font-bold text-rose-600">${s.offIssue}</td>
+                    <td class="px-3 py-3 text-center font-bold text-emerald-600">${s.calls}</td>
+                    <td class="px-3 py-3 text-center font-bold text-amber-600">${s.docs}</td>
+                    <td class="px-3 py-3 text-center font-bold text-purple-600">${s.wa}</td>
+                    <td class="px-3 py-3 text-center font-semibold text-slate-700">${s.mails}</td>
+                    <td class="px-3 py-3 text-center font-semibold text-slate-500">${s.nw}</td>
+                    <td class="px-3 py-3 text-center font-bold text-teal-600">${s.selAll}</td>
+                    <td class="px-3 py-3 text-center font-bold text-violet-600">${s.olAll}</td>
+                    <td class="px-3 py-3 text-center font-bold text-fuchsia-600">${s.ovD}</td>
+                    <td class="px-3 py-3 text-center font-bold text-fuchsia-700">${s.ovSS}</td>
+                    <td class="px-3 py-3 text-left">${otherWorkCell}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            tfoot.innerHTML = `
+                <tr>
+                    <td class="px-3 py-3 text-left sticky-col uppercase text-[11px] text-slate-900">Grand Total (${sortedAgents.length})</td>
+                    <td class="px-3 py-3 text-center">${mGrand.olAssigned}</td>
+                    <td class="px-3 py-3 text-center text-blue-700">${mGrand.ol}</td>
+                    <td class="px-3 py-3 text-center text-indigo-700">${mGrand.promo}</td>
+                    <td class="px-3 py-3 text-center text-cyan-700">${mGrand.revisedOl}</td>
+                    <td class="px-3 py-3 text-center text-orange-700">${mGrand.offAssign}</td>
+                    <td class="px-3 py-3 text-center text-rose-700">${mGrand.offIssue}</td>
+                    <td class="px-3 py-3 text-center text-emerald-700">${mGrand.calls}</td>
+                    <td class="px-3 py-3 text-center text-amber-700">${mGrand.docs}</td>
+                    <td class="px-3 py-3 text-center text-purple-700">${mGrand.wa}</td>
+                    <td class="px-3 py-3 text-center">${mGrand.mails}</td>
+                    <td class="px-3 py-3 text-center text-slate-500">${mGrand.nw}</td>
+                    <td class="px-3 py-3 text-center text-teal-700">${mGrand.selAll}</td>
+                    <td class="px-3 py-3 text-center text-violet-700">${mGrand.olAll}</td>
+                    <td class="px-3 py-3 text-center text-fuchsia-700">${mGrand.ovD}</td>
+                    <td class="px-3 py-3 text-center text-fuchsia-800">${mGrand.ovSS}</td>
+                    <td class="px-3 py-3 text-left text-lime-700">${mGrand.otherWorksNum.toLocaleString()}</td>
+                </tr>
+            `;
+
+            if (monthlyOutputChart) monthlyOutputChart.destroy();
+            monthlyOutputChart = new Chart(document.getElementById('monthlyOutputChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: sortedAgents,
+                    datasets: [
+                        { label: 'Offer Letters Released', data: sortedAgents.map(a => agentSummary[a].ol), backgroundColor: '#2563eb', borderRadius: 4 },
+                        { label: 'Connected Calls', data: sortedAgents.map(a => agentSummary[a].calls), backgroundColor: '#10b981', borderRadius: 4 },
+                        { label: 'Documents Processed', data: sortedAgents.map(a => agentSummary[a].docs), backgroundColor: '#f59e0b', borderRadius: 4 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+            });
+        }
+
+        function updateTemplatePlaceholders() {
+            let tOLAsg = 0, tOL = 0, tCalls = 0, tDocs = 0, tWA = 0, tMails = 0, tPromo = 0, tRev = 0, tOffAsg = 0, tOffIss = 0, tSel = 0, tOlAll = 0, tOvD = 0, tOvSS = 0, tOther = 0;
+            filteredData.forEach(r => {
+                tOLAsg += r.olAssigned; tOL += r.olReleased; tCalls += r.connectedCalls; tDocs += r.docsReceived; tWA += r.whatsappCleared; tMails += r.mails;
+                tPromo += r.promoReleased; tRev += r.revisedOlReleased; tOffAsg += r.offboardAssigned; tOffIss += r.offboardIssued;
+                tSel += r.selectionsAllClients; tOlAll += r.olAllClients; tOvD += r.overallSelectionsD; tOvSS += r.overallSelectionsSS; tOther += r.otherWorksNum;
+            });
+            const uniqueDates = [...new Set(filteredData.map(r => r.date))].sort();
+            const rangeText = uniqueDates.length > 0 ? `${uniqueDates[0]} to ${uniqueDates[uniqueDates.length - 1]}` : 'N/A';
+
+            document.querySelectorAll('#templateModal .template-var').forEach(el => {
+                const v = el.getAttribute('data-var');
+                if (v === 'currentDate') el.innerText = new Date().toLocaleDateString();
+                if (v === 'total-ol-assigned' || v === 'w-total-ol-assigned') el.innerText = tOLAsg;
+                if (v === 'total-ol' || v === 'w-total-ol') el.innerText = tOL;
+                if (v === 'total-promo' || v === 'w-total-promo') el.innerText = tPromo;
+                if (v === 'total-revised-ol' || v === 'w-total-revised-ol') el.innerText = tRev;
+                if (v === 'total-offboard-assigned' || v === 'w-total-offboard-assigned') el.innerText = tOffAsg;
+                if (v === 'total-offboard-issued' || v === 'w-total-offboard-issued') el.innerText = tOffIss;
+                if (v === 'total-calls' || v === 'w-total-calls') el.innerText = tCalls;
+                if (v === 'total-docs' || v === 'w-total-docs') el.innerText = tDocs;
+                if (v === 'total-wa') el.innerText = tWA;
+                if (v === 'total-mails' || v === 'w-total-mails') el.innerText = tMails;
+                if (v === 'total-other-works' || v === 'w-total-other-works') el.innerText = tOther.toLocaleString();
+                if (v === 'total-sel-all' || v === 'w-total-sel-all') el.innerText = tSel;
+                if (v === 'total-ol-all' || v === 'w-total-ol-all') el.innerText = tOlAll;
+                if (v === 'total-overall-d') el.innerText = tOvD;
+                if (v === 'total-overall-ss') el.innerText = tOvSS;
+                if (v === 'weekRange') el.innerText = rangeText;
+            });
+        }
+
+        function shareToWhatsApp(id) { window.open(`https://wa.me/?text=${encodeURIComponent(document.getElementById(id).innerText.trim())}`, '_blank', 'noopener'); }
+
+        function toggleChatbot() {
+            const win = document.getElementById('hrChatWindow');
+            win.classList.toggle('hidden');
+            if (!win.classList.contains('hidden')) document.getElementById('chatInput').focus();
+        }
+
+        function sendQuickPrompt(text) { document.getElementById('chatInput').value = text; handleChatSubmit(new Event('submit')); }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+            appendChatMessage(msg, 'user');
+            input.value = '';
+            setTimeout(() => appendChatMessage(generateBotResponse(msg), 'bot'), 200);
+        }
+
+        function appendChatMessage(htmlContent, sender) {
+            const container = document.getElementById('chatMessages');
+            const wrapper = document.createElement('div');
+            wrapper.className = sender === 'user' ? 'flex justify-end' : 'flex items-start space-x-2';
+            wrapper.innerHTML = sender === 'user'
+                ? `<div class="bg-blue-600 text-white rounded-xl rounded-tr-none px-3 py-2 max-w-[80%] shadow-sm">${escapeHtml(htmlContent)}</div>`
+                : `<div class="bg-blue-600 text-white w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-[10px]"><i class="fa-solid fa-robot"></i></div><div class="bg-white border border-slate-200 rounded-xl rounded-tl-none p-2.5 text-slate-700 shadow-sm max-w-[85%] leading-relaxed">${htmlContent}</div>`;
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function generateBotResponse(query) {
+            const q = query.toLowerCase();
+            const allAgents = getAllKnownAgents();
+            const matchedAgent = allAgents.find(a => q.includes(a.toLowerCase()));
+            if (matchedAgent) {
+                const rows = filteredData.filter(r => r.agent.toLowerCase() === matchedAgent.toLowerCase());
+                if (!rows.length) return `<strong>${escapeHtml(matchedAgent)}</strong> currently has <strong>0 records</strong> in the active filter view.`;
+                const ag = rows.reduce((a, r) => {
+                    a.olA += r.olAssigned; a.olR += r.olReleased; a.promo += r.promoReleased; a.rev += r.revisedOlReleased;
+                    a.offA += r.offboardAssigned; a.offI += r.offboardIssued; a.calls += r.connectedCalls; a.docs += r.docsReceived;
+                    a.wa += r.whatsappCleared; a.mails += r.mails; a.sel += r.selectionsAllClients; a.olAll += r.olAllClients; a.otherNum += r.otherWorksNum;
+                    if (r.otherWorks) a.works.add(r.otherWorks);
+                    return a;
+                }, { olA: 0, olR: 0, promo: 0, rev: 0, offA: 0, offI: 0, calls: 0, docs: 0, wa: 0, mails: 0, sel: 0, olAll: 0, otherNum: 0, works: new Set() });
+                const worksText = ag.works.size > 0 ? ` (${escapeHtml([...ag.works].join(' | '))})` : '';
+                return `<strong>${escapeHtml(matchedAgent)}</strong> (${rows.length} logs):<br>• Offer Letters: <strong>${ag.olR}</strong> released / ${ag.olA} assigned<br>• Promotion: <strong>${ag.promo}</strong> | Revised OL: <strong>${ag.rev}</strong><br>• Off-boarding: <strong>${ag.offI}</strong> issued / ${ag.offA} assigned<br>• Calls Connected: <strong>${ag.calls}</strong> | Docs: <strong>${ag.docs}</strong> | WA: <strong>${ag.wa}</strong> | Mails: <strong>${ag.mails}</strong><br>• All Clients Selections: <strong>${ag.sel}</strong> | OL (All Clients): <strong>${ag.olAll}</strong><br>• Other Works: <strong>${ag.otherNum.toLocaleString()}</strong>${worksText}`;
+            }
+
+            if (q.includes('pending') || q.includes('missing') || q.includes('not logged')) {
+                return currentMissingAgents.length === 0 ? `All <strong>${allAgents.length}</strong> HR agents have logged entries!` : `<strong>Pending Agents (${currentMissingAgents.length}/${allAgents.length}):</strong><br>• ${currentMissingAgents.map(a => escapeHtml(a)).join('<br>• ')}`;
+            }
+            if (q.includes('team') || q.includes('roster')) return `<strong>HR Operations Team (${allAgents.length} Agents):</strong><br>• ${allAgents.map(a => escapeHtml(a)).join('<br>• ')}`;
+            if (!filteredData.length) return "No records match the current filters. Try clicking <strong>All Time</strong>.";
+
+            const t = filteredData.reduce((acc, r) => {
+                acc.olA += r.olAssigned; acc.olR += r.olReleased; acc.promo += r.promoReleased; acc.rev += r.revisedOlReleased;
+                acc.offA += r.offboardAssigned; acc.offI += r.offboardIssued; acc.callsA += r.callsAssigned; acc.conn += r.connectedCalls;
+                acc.docs += r.docsReceived; acc.wa += r.whatsappCleared; acc.mails += r.mails; acc.sel += r.selectionsAllClients;
+                acc.olAll += r.olAllClients; acc.ovD += r.overallSelectionsD; acc.ovSS += r.overallSelectionsSS; acc.other += r.otherWorksNum;
+                return acc;
+            }, { olA: 0, olR: 0, promo: 0, rev: 0, offA: 0, offI: 0, callsA: 0, conn: 0, docs: 0, wa: 0, mails: 0, sel: 0, olAll: 0, ovD: 0, ovSS: 0, other: 0 });
+
+            if (q.includes('other') || q.includes('work')) {
+                const works = filteredData.filter(r => r.otherWorks).map(r => `• <strong>${escapeHtml(r.agent)}</strong>: ${escapeHtml(r.otherWorks)} (<strong>${r.otherWorksNum.toLocaleString()}</strong>)`);
+                return works.length ? `<strong>Other Works Total: ${t.other.toLocaleString()}</strong><br>${works.slice(0, 10).join('<br>')}` : "No Other Works entries logged.";
+            }
+            if (q.includes('top') || q.includes('best')) {
+                const byAgent = {};
+                filteredData.forEach(r => { if (!byAgent[r.agent]) byAgent[r.agent] = { ol: 0, calls: 0, docs: 0 }; byAgent[r.agent].ol += r.olReleased; byAgent[r.agent].calls += r.connectedCalls; byAgent[r.agent].docs += r.docsReceived; });
+                const [topName, s] = Object.entries(byAgent).sort((a, b) => b[1].ol - a[1].ol)[0];
+                return `🏆 <strong>Top Performer:</strong> <strong>${escapeHtml(topName)}</strong> leads with <strong>${s.ol}</strong> offer letters released, <strong>${s.calls}</strong> connected calls, and <strong>${s.docs}</strong> documents.`;
+            }
+            if (q.includes('selection') || q.includes('client')) {
+                return `<strong>All Clients Selections:</strong><br>• Selections Received: <strong>${t.sel.toLocaleString()}</strong><br>• OL Released: <strong>${t.olAll.toLocaleString()}</strong><br>• Overall [d]: <strong>${t.ovD.toLocaleString()}</strong> | [ss]: <strong>${t.ovSS.toLocaleString()}</strong>`;
+            }
+            return `<strong>Current View Summary (${filteredData.length} records):</strong><br>• Offer Letters: <strong>${t.olR}</strong> released / ${t.olA} assigned<br>• Promo: <strong>${t.promo}</strong> | Revised OL: <strong>${t.rev}</strong><br>• Off-boarding: <strong>${t.offI}</strong> issued / ${t.offA} assigned<br>• Calls Connected: <strong>${t.conn}</strong> / ${t.callsA}<br>• Docs: <strong>${t.docs}</strong> | WA: <strong>${t.wa}</strong> | Mails: <strong>${t.mails}</strong> | Other Works: <strong>${t.other.toLocaleString()}</strong>`;
+        }
+
+        function copyToClipboard(id, btn) {
+            navigator.clipboard.writeText(document.getElementById(id).innerText).then(() => {
+                const orig = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> <span>Copied!</span>';
+                setTimeout(() => { btn.innerHTML = orig; }, 2000);
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        function exportTableToCSV(filename) {
+            let csv = [];
+            document.querySelectorAll("#content-daily table tr").forEach(tr => {
+                let row = [];
+                tr.querySelectorAll("td, th").forEach(col => row.push('"' + col.innerText.replace(/"/g, '""') + '"'));
+                csv.push(row.join(","));
+            });
+            const link = document.createElement("a");
+            link.download = filename;
+            link.href = URL.createObjectURL(new Blob([csv.join("\n")], { type: "text/csv" }));
+            link.click();
+        }
+    </script>
+</body>
+</html>
