@@ -109,7 +109,7 @@
       background-size:var(--bg-tex-size),100% 100%,100% 100%;
     }
     .auth-theme-pill{position:fixed;top:1rem;right:1rem;z-index:610}
-    .auth-card{width:100%;max-width:440px;padding:1.5rem;border-top:3px solid var(--accent-1)}
+    .auth-card{width:100%;max-width:440px;padding:1.5rem;border-top:3px solid var(--accent-1);transform-origin:center}
     .auth-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0.35rem;background:rgba(0,0,0,0.28);padding:0.28rem;border-radius:10px;border:1px solid var(--border)}
     .auth-tab{background:transparent;border:none;color:var(--text-muted);padding:0.45rem 0.35rem;border-radius:7px;font-size:0.72rem;font-weight:700;cursor:pointer;transition:all 0.16s ease}
     .auth-tab.active{background:var(--accent-1);color:#fff}
@@ -121,6 +121,29 @@
     .auth-msg.err{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.45);color:#fecaca}
     .auth-msg.ok{background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.45);color:#a7f3d0}
     .auth-msg.info{background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.45);color:#bae6fd}
+
+    /* Thanos Snap Disintegration & Banner */
+    .thanos-dissolve{animation:thanosDissolve 0.92s cubic-bezier(.4,0,.2,1) forwards!important;pointer-events:none}
+    @keyframes thanosDissolve{
+      0%{opacity:1;transform:scale(1) translate(0,0);filter:blur(0) sepia(0) brightness(1)}
+      14%{transform:scale(1.015) translate(-3px,2px);filter:brightness(1.28) sepia(0.25)}
+      42%{opacity:0.72;transform:scale(0.98) translate(10px,-8px);filter:blur(2px) sepia(0.65) brightness(1.18)}
+      100%{opacity:0;transform:scale(0.90) translate(32px,-26px);filter:blur(10px) sepia(1) brightness(0.8)}
+    }
+    .app-reveal{animation:appReveal 0.42s ease-out}
+    @keyframes appReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    #snap-banner{
+      position:fixed;top:24px;left:50%;transform:translateX(-50%);z-index:960;pointer-events:none;
+      background:linear-gradient(90deg,#581c87,#b45309);color:#fef3c7;border:1px solid #facc15;
+      padding:0.55rem 1.25rem;border-radius:999px;font-size:0.76rem;font-weight:800;letter-spacing:0.1em;
+      text-transform:uppercase;box-shadow:0 0 28px rgba(234,179,8,0.55);white-space:nowrap;
+    }
+    @keyframes snapBannerPop{
+      0%{opacity:0;transform:translate(-50%,-12px) scale(0.9)}
+      14%{opacity:1;transform:translate(-50%,0) scale(1.04)}
+      76%{opacity:1;transform:translate(-50%,0) scale(1)}
+      100%{opacity:0;transform:translate(-50%,-10px) scale(0.95)}
+    }
 
     #app-shell{display:flex;min-height:100vh}
     .sidebar {
@@ -141,6 +164,7 @@
 
     .grid-kpi{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.75rem}
     .grid-agents{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0.75rem}
+    .grid-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.75rem}
     .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.9rem}
     .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.75rem}
     .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.65rem}
@@ -148,6 +172,16 @@
     .kpi-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,0.42)}
     .bar-track{width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden}
     .bar-fill{height:100%;border-radius:999px;transition:width 0.3s ease}
+
+    /* Top Performance Leaderboard */
+    .rank-card{padding:0.85rem;border-radius:12px;border:1px solid var(--border);background:color-mix(in srgb,var(--bg-primary) 72%,transparent);cursor:pointer;transition:transform 0.15s ease,border-color 0.2s ease,box-shadow 0.2s ease}
+    .rank-card:hover{transform:translateY(-2px)}
+    .rank-1{border-color:rgba(250,204,21,0.7);box-shadow:0 0 18px rgba(250,204,21,0.16)}
+    .rank-2{border-color:rgba(203,213,225,0.58)}
+    .rank-3{border-color:rgba(251,146,60,0.58)}
+    .rank-row{display:flex;align-items:center;gap:0.7rem;padding:0.55rem 0.7rem;border-radius:10px;border:1px solid color-mix(in srgb,var(--border) 65%,transparent);background:color-mix(in srgb,var(--bg-primary) 55%,transparent);cursor:pointer;transition:background 0.15s ease,border-color 0.15s ease}
+    .rank-row:hover{border-color:var(--glow);background:rgba(255,255,255,0.04)}
+    .rank-active{outline:2px solid var(--glow);outline-offset:1px}
 
     .table-wrap{width:100%;overflow-x:auto;max-height:560px}
     table{width:100%;border-collapse:collapse;font-size:0.75rem;text-align:left}
@@ -168,7 +202,7 @@
     .modal-box{width:100%;max-width:600px;max-height:88vh;overflow-y:auto;padding:1.2rem}
     #toasts{position:fixed;bottom:1.1rem;right:1.1rem;z-index:950;display:flex;flex-direction:column;gap:0.45rem;max-width:340px;pointer-events:none}
     .toast{pointer-events:auto;padding:0.6rem 0.85rem;font-size:0.76rem;border-left:4px solid var(--glow)}
-    #fx-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:900}
+    #fx-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:950}
 
     #mobile-menu-btn{display:none}
     #sidebar-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:35}
@@ -177,7 +211,7 @@
       .sidebar{position:fixed;left:0;top:0;transform:translateX(-100%)}
       .sidebar.open{transform:translateX(0)}
       #sidebar-backdrop.open{display:block}
-      .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+      .grid-2,.grid-3,.grid-4,.grid-podium{grid-template-columns:1fr}
     }
     ::-webkit-scrollbar{width:7px;height:7px}
     ::-webkit-scrollbar-track{background:var(--bg-primary)}
@@ -186,13 +220,14 @@
 </head>
 <body data-theme="ironman">
   <canvas id="fx-canvas"></canvas>
+  <div id="snap-banner" class="hidden">SNAP! WELCOME TO CANWINOPS</div>
   <div id="toasts"></div>
 
   <section id="auth-screen">
     <div class="auth-theme-pill">
       <select id="auth-theme-sel" class="select" style="padding:0.32rem 0.55rem;font-size:0.74rem;" title="Select Theme"></select>
     </div>
-    <div class="card auth-card">
+    <div id="auth-card" class="card auth-card">
       <div class="flex items-center gap-3 mb-3">
         <div id="auth-logo" class="flex items-center justify-center shrink-0" style="width:42px;height:42px;border-radius:11px;border:1px solid var(--glow);background:color-mix(in srgb,var(--accent-1) 20%,var(--bg-surface));"></div>
         <div>
@@ -219,7 +254,7 @@
           <label class="flex items-center gap-1 muted" style="cursor:pointer;"><input id="si-remember" type="checkbox" checked /> Remember me</label>
           <button type="button" id="link-forgot" class="btn btn-sm" style="border:none;background:transparent;color:var(--glow);padding:0;">Forgot password?</button>
         </div>
-        <button type="submit" class="btn btn-primary w-full" style="padding:0.62rem;">Sign In</button>
+        <button type="submit" class="btn btn-primary w-full" style="padding:0.62rem;">Snap &amp; Sign In</button>
         <button type="button" id="btn-admin-signin" class="btn w-full" style="padding:0.54rem;border-color:color-mix(in srgb,var(--accent-2) 55%,transparent);color:var(--accent-2);">Quick Admin Sign In (Pundarikaksha S)</button>
       </form>
 
@@ -237,7 +272,7 @@
         </label>
         <label class="text-xs muted">Confirm Password<input id="su-confirm" type="password" class="input w-full mt-1" placeholder="Re-enter password" required /></label>
         <label class="flex items-center gap-2 text-xs muted mt-1" style="cursor:pointer;"><input id="su-terms" type="checkbox" required /> I agree to the local workspace usage policy.</label>
-        <button type="submit" class="btn btn-primary w-full mt-1" style="padding:0.62rem;">Create Account</button>
+        <button type="submit" class="btn btn-primary w-full mt-1" style="padding:0.62rem;">Snap &amp; Create Account</button>
       </form>
 
       <form id="form-reset" class="flex flex-col gap-3 hidden">
@@ -375,7 +410,7 @@
     <div class="card modal-box" style="max-width:560px;">
       <div class="flex items-center gap-2 mb-2">
         <span class="mono bold" style="color:var(--glow);">Ctrl+K</span>
-        <input id="cmd-input" type="text" class="input flex-1" placeholder="Jump to tab, KPI drawer, agent, theme, sync, or sign out..." />
+        <input id="cmd-input" type="text" class="input flex-1" placeholder="Jump to tab, KPI, top performance, agent, theme..." />
         <button data-close="modal-cmd" class="btn btn-sm">ESC</button>
       </div>
       <div id="cmd-list" class="flex flex-col gap-1" style="max-height:320px;overflow-y:auto;"></div>
@@ -448,6 +483,16 @@
       {key:'selectionsAllClients',label:'Selections Received From All Clients',hero:'captmarvel',color:'#fde047',target:380},
       {key:'olAllClients',label:'OL Released from All Clients',hero:'doomsday',color:'#10b981',target:310},
       {key:'overallSelections',label:'Overall Selections',hero:'wolverine',color:'#facc15',target:460}
+    ];
+
+    const TOP_METRICS = [
+      {key:'overallSelections',label:'Overall Selections',color:'#facc15'},
+      {key:'olReleased',label:'OL Released',color:'#e11d48'},
+      {key:'connectedCalls',label:'Connected Calls',color:'#10b981'},
+      {key:'documentsRecieved',label:'Documents Recieved',color:'#f59e0b'},
+      {key:'whatsappChatsClear',label:'WhatsApp Chats Clear',color:'#a855f7'},
+      {key:'mails',label:'Mails',color:'#cbd5e1'},
+      {key:'otherWorks',label:'Other Works (Sum)',color:'#fb7185'}
     ];
 
     function heroSVG(id, c = '#38bdf8', sz = 18) {
@@ -559,11 +604,7 @@
       if(!s)return null;
       const clean=String(s).trim().split(' ')[0];
       const dmy=clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      if(dmy){
-        let a=+dmy[1],b=+dmy[2],y=+dmy[3];
-        if(b>12&&a<=12)return new Date(y,a-1,b);
-        return new Date(y,b-1,a);
-      }
+      if(dmy){let a=+dmy[1],b=+dmy[2],y=+dmy[3];if(b>12&&a<=12)return new Date(y,a-1,b);return new Date(y,b-1,a);}
       const ymd=clean.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
       if(ymd)return new Date(+ymd[1],+ymd[2]-1,+ymd[3]);
       const d=new Date(s);
@@ -604,17 +645,34 @@
         for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);
         const s=ctx.createBufferSource();s.buffer=buf;
         const f=ctx.createBiquadFilter();f.type='highpass';f.frequency.value=1100;
-        const g=ctx.createGain();g.gain.value=0.16;s.connect(f);f.connect(g);g.connect(ctx.destination);s.start();
+        const g=ctx.createGain();g.gain.value=0.18;s.connect(f);f.connect(g);g.connect(ctx.destination);s.start();
       }
     };
 
     const fxCanvas=document.getElementById('fx-canvas'),fxCtx=fxCanvas.getContext('2d');
-    let fxParticles=[],fxActive=false;
+    let fxParticles=[],fxActive=false,snapBusy=false;
     function resizeFX(){fxCanvas.width=window.innerWidth;fxCanvas.height=window.innerHeight;}
     window.addEventListener('resize',resizeFX);resizeFX();
+
+    function runFXLoop(){
+      fxActive=true;
+      (function frame(){
+        fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
+        for(let i=fxParticles.length-1;i>=0;i--){
+          const p=fxParticles[i];
+          p.x+=p.vx;p.y+=p.vy;p.vx*=0.975;p.vy*=0.985;p.a-=(p.decay||0.024);
+          if(p.a<=0){fxParticles.splice(i,1);continue;}
+          fxCtx.globalAlpha=Math.max(0,p.a);fxCtx.fillStyle=p.c;
+          fxCtx.beginPath();fxCtx.arc(p.x,p.y,p.r,0,Math.PI*2);fxCtx.fill();
+        }
+        fxCtx.globalAlpha=1;
+        if(fxParticles.length)requestAnimationFrame(frame);else fxActive=false;
+      })();
+    }
+
     function triggerHeroFX(type='repulsor',force=false){
       if(!force&&!state.fxEnabled)return;
-      const t=THEMES.find(x=>x.id===state.theme)||THEMES[0],count=type==='snap'?140:48;
+      const t=THEMES.find(x=>x.id===state.theme)||THEMES[0],count=type==='snap'?150:48;
       for(let i=0;i<count;i++){
         const ang=type==='snap'?(Math.random()-0.5)*1.2:(Math.PI*2*i)/count;
         const spd=type==='snap'?1.8+Math.random()*7.5:2+Math.random()*7;
@@ -622,24 +680,52 @@
           x:type==='snap'?Math.random()*window.innerWidth:window.innerWidth/2,
           y:type==='snap'?Math.random()*window.innerHeight:window.innerHeight/2,
           vx:Math.cos(ang)*spd,vy:type==='snap'?-1-Math.random()*4:Math.sin(ang)*spd,
-          r:1.8+Math.random()*3.2,a:1,
+          r:1.8+Math.random()*3.2,a:1,decay:type==='snap'?0.014+Math.random()*0.016:0.024,
           c:type==='snap'?(i%3===0?'#eab308':i%3===1?'#a855f7':'#cbd5e1'):(i%2===0?t.color:'#fff')
         });
       }
       if(!fxActive)runFXLoop();
     }
-    function runFXLoop(){
-      fxActive=true;
-      (function frame(){
-        fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
-        for(let i=fxParticles.length-1;i>=0;i--){
-          const p=fxParticles[i];p.x+=p.vx;p.y+=p.vy;p.vx*=0.96;p.vy*=0.96;p.a-=0.024;
-          if(p.a<=0){fxParticles.splice(i,1);continue;}
-          fxCtx.globalAlpha=p.a;fxCtx.fillStyle=p.c;fxCtx.beginPath();fxCtx.arc(p.x,p.y,p.r,0,Math.PI*2);fxCtx.fill();
-        }
-        fxCtx.globalAlpha=1;
-        if(fxParticles.length)requestAnimationFrame(frame);else fxActive=false;
-      })();
+
+    function spawnMiniSnap(el,count=24){
+      if(!el)return;
+      const r=el.getBoundingClientRect();
+      for(let i=0;i<count;i++){
+        fxParticles.push({
+          x:r.left+Math.random()*Math.max(12,r.width),y:r.top+Math.random()*Math.max(12,r.height),
+          vx:(Math.random()-0.2)*4.2+1,vy:-Math.random()*3.4-0.5,
+          r:1.3+Math.random()*2.3,a:1,decay:0.026+Math.random()*0.02,
+          c:i%3===0?'#eab308':i%3===1?'#a855f7':'#fde68a'
+        });
+      }
+      if(!fxActive)runFXLoop();
+    }
+
+    function triggerThanosSnap(bannerText,onDone,targetEl=document.getElementById('auth-card')){
+      if(snapBusy)return;
+      snapBusy=true;
+      HeroSFX.snap();
+      const banner=document.getElementById('snap-banner');
+      if(banner&&bannerText){
+        banner.textContent=bannerText;
+        banner.classList.remove('hidden');
+        banner.style.animation='none';void banner.offsetWidth;banner.style.animation='snapBannerPop 2.2s ease forwards';
+        setTimeout(()=>banner.classList.add('hidden'),2250);
+      }
+      const rect=targetEl?targetEl.getBoundingClientRect():{left:window.innerWidth*0.3,top:window.innerHeight*0.2,width:window.innerWidth*0.4,height:window.innerHeight*0.5};
+      if(targetEl){targetEl.classList.remove('thanos-dissolve');void targetEl.offsetWidth;targetEl.classList.add('thanos-dissolve');}
+      const cols=['#eab308','#f59e0b','#a855f7','#c084fc','#fde68a','#d6d3d1','#57534e'];
+      for(let i=0;i<240;i++){
+        const px=rect.left+Math.random()*Math.max(40,rect.width);
+        const py=rect.top+Math.random()*Math.max(40,rect.height);
+        const bias=(px-rect.left)/Math.max(1,rect.width);
+        fxParticles.push({
+          x:px,y:py,vx:1.5+Math.random()*7.2+bias*3.8,vy:-(1.1+Math.random()*5.1),
+          r:1.6+Math.random()*3.8,a:1,decay:0.011+Math.random()*0.014,c:cols[i%cols.length]
+        });
+      }
+      if(!fxActive)runFXLoop();
+      setTimeout(()=>{if(targetEl)targetEl.classList.remove('thanos-dissolve');if(onDone)onDone();snapBusy=false;},920);
     }
 
     async function hashPassword(password,salt){
@@ -676,6 +762,7 @@
 
     const state = {
       user:null, tab:'overview', theme:lsGet('cw_theme','ironman'),
+      topMetric:lsGet('cw_top_metric','overallSelections'),
       mixMode:lsGet('cw_mix','true')!=='false', fxEnabled:lsGet('cw_fx','true')!=='false',
       cadence:'monthly', agentFilter:'', search:'', sortKey:'dateObj', sortDir:-1, page:1, pageSize:25,
       csvUrl:lsGet('cw_csv_url',DEFAULT_CSV_URL), autoSync:lsGet('cw_autosync','true')!=='false',
@@ -688,6 +775,7 @@
     };
 
     const getTarget = k => state.targets[k]!==undefined?Number(state.targets[k]):(KPIS.find(x=>x.key===k)?.target||100);
+    const getTopMetricObj = () => TOP_METRICS.find(m=>m.key===state.topMetric)||TOP_METRICS[0];
 
     function getAllAgentNames() {
       const m = new Map();
@@ -806,6 +894,31 @@
     }
 
     const sumMetric = (rows,k) => k==='otherWorks'?rows.reduce((s,r)=>s+(Number(r.otherWorksCount)||0),0):rows.reduce((s,r)=>s+(Number(r[k])||0),0);
+
+    function computeTopPerformers(rows,metricKey=state.topMetric){
+      const map=new Map();
+      rows.forEach(r=>{
+        const ag=(r.agent||'').trim();
+        if(!ag)return;
+        if(!map.has(ag))map.set(ag,{agent:ag,score:0,olR:0,olA:0,calls:0,docs:0,wa:0,mails:0,other:0,sel:0,logs:0});
+        const p=map.get(ag);
+        p.score += metricKey==='otherWorks'?(Number(r.otherWorksCount)||0):(Number(r[metricKey])||0);
+        p.olR += Number(r.olReleased)||0;
+        p.olA += Number(r.olAssigned)||0;
+        p.calls += Number(r.connectedCalls)||0;
+        p.docs += Number(r.documentsRecieved)||0;
+        p.wa += Number(r.whatsappChatsClear)||0;
+        p.mails += Number(r.mails)||0;
+        p.other += Number(r.otherWorksCount)||0;
+        p.sel += Number(r.overallSelections)||0;
+        p.logs += 1;
+      });
+      const list=[...map.values()];
+      const named=list.filter(x=>x.agent!=='Unknown Agent');
+      return (named.length?named:list)
+        .sort((a,b)=>b.score-a.score||b.olR-a.olR||b.calls-a.calls||a.agent.localeCompare(b.agent))
+        .map((x,i)=>({...x,rank:i+1}));
+    }
 
     async function syncLiveSheet(manual=false){
       if(!manual&&state.sourceMode==='upload')return;
@@ -934,6 +1047,25 @@
       ctx.textAlign='left';
     }
 
+    function drawHorizontalBars(id,items,color='#facc15'){
+      const c=document.getElementById(id);if(!c)return;
+      const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
+      if(!items.length){ctx.fillStyle='#94a3b8';ctx.font='12px sans-serif';ctx.fillText('No performer data for selected period',16,40);return;}
+      const max=Math.max(1,...items.map(x=>x.score)),labelW=142,rightPad=56,barMax=c.width-labelW-rightPad;
+      const rowH=Math.min(26,Math.floor((c.height-18)/items.length));
+      items.forEach((p,i)=>{
+        const y=10+i*rowH,bw=Math.max(4,(p.score/max)*barMax);
+        const col=i===0?'#facc15':i===1?'#cbd5e1':i===2?'#fb923c':color;
+        ctx.fillStyle='#e2e8f0';ctx.font='11px sans-serif';ctx.textAlign='right';
+        ctx.fillText(`#${p.rank} ${p.agent.length>16?p.agent.slice(0,15)+'…':p.agent}`,labelW-8,y+rowH*0.62);
+        ctx.fillStyle='rgba(255,255,255,0.08)';ctx.fillRect(labelW,y+4,barMax,Math.max(10,rowH-9));
+        ctx.fillStyle=col;ctx.fillRect(labelW,y+4,bw,Math.max(10,rowH-9));
+        ctx.fillStyle='#f8fafc';ctx.font='bold 10px monospace';ctx.textAlign='left';
+        ctx.fillText(p.score.toLocaleString(),labelW+bw+6,y+rowH*0.62);
+      });
+      ctx.textAlign='left';
+    }
+
     function drawDonut(id,parts){
       const c=document.getElementById(id);if(!c)return;
       const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
@@ -954,6 +1086,61 @@
       ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--bg-surface').trim()||'#0e1424';ctx.fill();
     }
 
+    function renderTopPerformanceHTML(teamRows){
+      const ranked=computeTopPerformers(teamRows,state.topMetric),top5=ranked.slice(0,5),m=getTopMetricObj();
+      const maxScore=Math.max(1,top5[0]?.score||0);
+      const medals=['🥇','🥈','🥉'];
+      const rankCls=['rank-1','rank-2','rank-3'];
+      const rankCols=['#facc15','#cbd5e1','#fb923c'];
+      return `
+        <div id="top-perf-card" class="card p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm bold upper" style="margin:0;">🏆 Top Performance</h2>
+              <div class="text-xs muted">Team leaderboard by <strong>${esc(m.label)}</strong> (${state.cadence.toUpperCase()}) • Click any performer for full profile</div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <select id="ov-top-metric" class="select" style="padding:0.32rem 0.55rem;font-size:0.74rem;">
+                ${TOP_METRICS.map(tm=>`<option value="${tm.key}" ${state.topMetric===tm.key?'selected':''}>${esc(tm.label)}</option>`).join('')}
+              </select>
+              <button type="button" id="btn-view-analytics" class="btn btn-sm">Full Ranking →</button>
+            </div>
+          </div>
+          ${top5.length?`
+            <div class="grid-podium">
+              ${top5.slice(0,3).map((p,i)=>`
+                <div class="rank-card ${rankCls[i]} ${state.agentFilter===p.agent?'rank-active':''}" data-top-ag="${esc(p.agent)}">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="pill" style="border-color:${rankCols[i]};color:${rankCols[i]};">${medals[i]} Rank #${p.rank}</span>
+                    <span class="text-xs muted">${p.logs} log${p.logs===1?'':'s'}</span>
+                  </div>
+                  <div class="flex items-center gap-3 mt-2">
+                    <div class="flex items-center justify-center shrink-0 bold text-xs" style="width:40px;height:40px;border-radius:11px;border:1px solid ${rankCols[i]};color:${rankCols[i]};background:color-mix(in srgb,${rankCols[i]} 14%,var(--bg-surface));">${initialsOf(p.agent)}</div>
+                    <div class="min-w-0 flex-1">
+                      <div class="bold text-sm truncate">${esc(p.agent)}</div>
+                      <div class="text-xl bold tnum" style="color:${rankCols[i]};">${p.score.toLocaleString()}</div>
+                    </div>
+                  </div>
+                  <div class="bar-track mt-2"><div class="bar-fill" style="width:${Math.round((p.score/maxScore)*100)}%;background:${rankCols[i]};"></div></div>
+                  <div class="text-xs muted mt-2">OL ${p.olR}/${p.olA} • Calls ${p.calls} • Docs ${p.docs} • Sel ${p.sel}</div>
+                </div>`).join('')}
+            </div>
+            ${top5.length>3?`<div class="flex flex-col gap-2">
+              ${top5.slice(3).map(p=>`
+                <div class="rank-row ${state.agentFilter===p.agent?'rank-active':''}" data-top-ag="${esc(p.agent)}">
+                  <span class="mono bold text-xs" style="width:26px;color:var(--text-muted);">#${p.rank}</span>
+                  <div class="flex items-center justify-center shrink-0 bold text-xs" style="width:30px;height:30px;border-radius:8px;border:1px solid var(--border);color:var(--glow);">${initialsOf(p.agent)}</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center justify-between gap-2"><span class="bold text-sm truncate">${esc(p.agent)}</span><span class="mono bold text-sm">${p.score.toLocaleString()}</span></div>
+                    <div class="bar-track mt-1"><div class="bar-fill" style="width:${Math.round((p.score/maxScore)*100)}%;background:${m.color};"></div></div>
+                    <div class="text-xs muted mt-1">OL ${p.olR}/${p.olA} • Calls ${p.calls} • WA ${p.wa} • Mails ${p.mails}</div>
+                  </div>
+                </div>`).join('')}
+            </div>`:''}
+          `:`<div class="text-xs muted" style="padding:0.8rem 0;">No live records yet for ${state.cadence.toUpperCase()} ranking.</div>`}
+        </div>`;
+    }
+
     function renderActiveTab(){
       const el=document.getElementById('tab-container');
       document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.nav===state.tab));
@@ -966,11 +1153,11 @@
     }
 
     function renderOverview(el){
-      const rows=filteredRows(),pendingOL=Math.max(0,sumMetric(rows,'olAssigned')-sumMetric(rows,'olReleased'));
+      const rows=filteredRows(),teamRows=filteredRows(true),pendingOL=Math.max(0,sumMetric(rows,'olAssigned')-sumMetric(rows,'olReleased'));
       el.innerHTML=`
         ${syncBannerHTML()}
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div><h1 class="text-xl bold" style="margin:0;">Operations Overview</h1><div class="text-xs muted">Showing ${rows.length} entries (${state.cadence.toUpperCase()}) • Click any KPI card for details</div></div>
+          <div><h1 class="text-xl bold" style="margin:0;">Operations Overview</h1><div class="text-xs muted">Showing ${rows.length} entries (${state.cadence.toUpperCase()}) • Click any KPI card or top performer for details</div></div>
           <div class="flex gap-2 flex-wrap">
             <span class="pill" style="border-color:#38bdf8;color:#7dd3fc;">Pending OL: ${pendingOL.toLocaleString()}</span>
             <span class="pill" style="border-color:#a855f7;color:#d8b4fe;">WhatsApp Clear: ${sumMetric(rows,'whatsappChatsClear').toLocaleString()}</span>
@@ -990,47 +1177,65 @@
             </div>`;
           }).join('')}
         </div>
+        ${renderTopPerformanceHTML(teamRows)}
         <div class="grid-2">
           <div class="card p-4"><h3 class="text-xs bold upper mb-2" style="margin:0 0 0.5rem;">Offer &amp; Selection Funnel</h3><canvas id="ov-funnel" width="520" height="200" style="width:100%;height:200px;"></canvas></div>
           <div class="card p-4"><h3 class="text-xs bold upper mb-2" style="margin:0 0 0.5rem;">Daily OL Released Trend</h3><canvas id="ov-trend" width="520" height="200" style="width:100%;height:200px;"></canvas></div>
         </div>`;
       el.querySelectorAll('[data-kpi]').forEach(c=>c.addEventListener('click',()=>openKPIDrawer(c.dataset.kpi)));
+      el.querySelectorAll('[data-top-ag]').forEach(c=>c.addEventListener('click',()=>openAgentDrawer(c.dataset.topAg)));
+      document.getElementById('ov-top-metric')?.addEventListener('change',e=>{state.topMetric=e.target.value;lsSet('cw_top_metric',state.topMetric);HeroSFX.click();renderOverview(el);});
+      document.getElementById('btn-view-analytics')?.addEventListener('click',()=>{state.tab='analytics';HeroSFX.click();renderActiveTab();});
       drawBarFunnel('ov-funnel',[['OL Assigned',sumMetric(rows,'olAssigned'),'#38bdf8'],['OL Released',sumMetric(rows,'olReleased'),'#e11d48'],['Sel Clients',sumMetric(rows,'selectionsAllClients'),'#fde047'],['Overall Sel',sumMetric(rows,'overallSelections'),'#facc15']]);
       drawTrendCanvas('ov-trend',rows,'olReleased','#38bdf8');
     }
 
     function renderAnalytics(el){
-      const rows=filteredRows(true);
+      const rows=filteredRows(true),top10=computeTopPerformers(rows,state.topMetric).slice(0,10),m=getTopMetricObj();
       el.innerHTML=`
         ${syncBannerHTML()}
-        <h1 class="text-xl bold" style="margin:0;">Analytics Suite</h1>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h1 class="text-xl bold" style="margin:0;">Analytics Suite</h1>
+          <label class="text-xs muted flex items-center gap-2">Rank Top 10 By:
+            <select id="an-top-metric" class="select" style="padding:0.3rem 0.55rem;font-size:0.74rem;">
+              ${TOP_METRICS.map(tm=>`<option value="${tm.key}" ${state.topMetric===tm.key?'selected':''}>${esc(tm.label)}</option>`).join('')}
+            </select>
+          </label>
+        </div>
         <div class="grid-2">
+          <div class="card p-4"><h3 class="text-xs bold upper mb-2" style="margin:0 0 0.5rem;">Top 10 Performers — ${esc(m.label)}</h3><canvas id="an-top10" width="520" height="270" style="width:100%;height:270px;"></canvas></div>
+          <div class="card p-4"><h3 class="text-xs bold upper mb-2" style="margin:0 0 0.5rem;">Call Effectiveness Donut</h3><canvas id="an-donut" width="520" height="270" style="width:100%;height:270px;"></canvas></div>
           <div class="card p-4"><h3 class="text-xs bold upper mb-2" style="margin:0 0 0.5rem;">Overall Selections Trend</h3><canvas id="an-trend" width="520" height="210" style="width:100%;height:210px;"></canvas></div>
-          <div class="card p-4"><h3 class="text-xs bold upper mb-2" style="margin:0 0 0.5rem;">Call Effectiveness Donut</h3><canvas id="an-donut" width="520" height="210" style="width:100%;height:210px;"></canvas></div>
           <div class="card p-4"><h3 class="text-xs bold upper mb-2" style="margin:0 0 0.5rem;">Mails vs WhatsApp Chats Clear</h3><canvas id="an-mailwa" width="520" height="210" style="width:100%;height:210px;"></canvas></div>
           <div class="card p-4"><h3 class="text-xs bold upper mb-2" style="margin:0 0 0.5rem;">Other Works Numeric Sum Trend</h3><canvas id="an-owtrend" width="520" height="210" style="width:100%;height:210px;"></canvas></div>
-          <div class="card p-4"><h3 class="text-xs bold upper mb-2" style="margin:0 0 0.5rem;">Offer Pipeline Comparison</h3><canvas id="an-pipe" width="520" height="210" style="width:100%;height:210px;"></canvas></div>
           <div class="card p-4"><h3 class="text-xs bold upper mb-2" style="margin:0 0 0.5rem;">Letters &amp; Off-boarding</h3><canvas id="an-let" width="520" height="210" style="width:100%;height:210px;"></canvas></div>
         </div>`;
+      document.getElementById('an-top-metric')?.addEventListener('change',e=>{state.topMetric=e.target.value;lsSet('cw_top_metric',state.topMetric);HeroSFX.click();renderAnalytics(el);});
+      drawHorizontalBars('an-top10',top10,m.color);
       drawTrendCanvas('an-trend',rows,'overallSelections','#facc15');
       drawDonut('an-donut',[['Connected',sumMetric(rows,'connectedCalls'),'#10b981'],['Not Connected',sumMetric(rows,'notConnectedCalls'),'#a78bfa'],['Not Working',sumMetric(rows,'notWorking'),'#ef4444']]);
       drawBarFunnel('an-mailwa',[['Mails',sumMetric(rows,'mails'),'#cbd5e1'],['WhatsApp Clear',sumMetric(rows,'whatsappChatsClear'),'#a855f7']]);
       drawTrendCanvas('an-owtrend',rows,'otherWorks','#fb7185');
-      drawBarFunnel('an-pipe',[['OL Assigned',sumMetric(rows,'olAssigned'),'#38bdf8'],['OL Released',sumMetric(rows,'olReleased'),'#e11d48'],['Overall Sel',sumMetric(rows,'overallSelections'),'#facc15']]);
       drawBarFunnel('an-let',[['Promotions',sumMetric(rows,'promotionLetter'),'#60a5fa'],['Revised OL',sumMetric(rows,'revisedOffer'),'#f43f5e'],['Off-B Asgn',sumMetric(rows,'offboardingAssigned'),'#34d399'],['Off-B Iss',sumMetric(rows,'offboardingIssued'),'#eab308']]);
     }
 
     function renderAgents(el){
-      const rows=filteredRows(true),names=getAllAgentNames();
+      const rows=filteredRows(true),names=getAllAgentNames(),ranked=computeTopPerformers(rows,state.topMetric);
+      const rankMap=new Map(ranked.slice(0,3).map(p=>[p.agent,p.rank]));
+      const medals={1:'🥇 #1',2:'🥈 #2',3:'🥉 #3'};
       el.innerHTML=`
         ${syncBannerHTML()}
-        <div class="flex flex-wrap items-center justify-between gap-2"><h1 class="text-xl bold" style="margin:0;">HR Agents Directory (${names.length} Agents)</h1><span class="text-xs muted">Click any agent card to open their Profile Drawer</span></div>
+        <div class="flex flex-wrap items-center justify-between gap-2"><h1 class="text-xl bold" style="margin:0;">HR Agents Directory (${names.length} Agents)</h1><span class="text-xs muted">Badges reflect Top 3 by ${esc(getTopMetricObj().label)} • Click any card for Profile Drawer</span></div>
         <div class="grid-agents">
           ${names.map((ag,i)=>{
-            const t=THEMES[i%THEMES.length],ar=rows.filter(r=>r.agent===ag);
-            return `<div class="card p-3 flex items-center gap-3" data-ag="${esc(ag)}" style="cursor:pointer;border-left:3px solid ${t.color};">
+            const t=THEMES[i%THEMES.length],ar=rows.filter(r=>r.agent===ag),rk=rankMap.get(ag);
+            return `<div class="card p-3 flex items-center gap-3 ${rk===1?'rank-1':''}" data-ag="${esc(ag)}" style="cursor:pointer;border-left:3px solid ${t.color};">
               <div class="flex items-center justify-center shrink-0 bold text-xs" style="width:38px;height:38px;border-radius:10px;border:1px solid ${t.color};color:${t.color};">${initialsOf(ag)}</div>
-              <div class="min-w-0 flex-1"><div class="bold text-sm truncate">${esc(ag)}</div><div class="text-xs muted truncate">OL ${sumMetric(ar,'olReleased')}/${sumMetric(ar,'olAssigned')} • Sel ${sumMetric(ar,'overallSelections')}</div><div class="text-xs muted truncate">Calls ${sumMetric(ar,'connectedCalls')} • WA ${sumMetric(ar,'whatsappChatsClear')}</div></div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1"><span class="bold text-sm truncate">${esc(ag)}</span>${rk?`<span class="pill shrink-0" style="padding:0.1rem 0.4rem;font-size:0.62rem;border-color:${rk===1?'#facc15':rk===2?'#cbd5e1':'#fb923c'};color:${rk===1?'#facc15':rk===2?'#cbd5e1':'#fb923c'};">${medals[rk]}</span>`:''}</div>
+                <div class="text-xs muted truncate">OL ${sumMetric(ar,'olReleased')}/${sumMetric(ar,'olAssigned')} • Sel ${sumMetric(ar,'overallSelections')}</div>
+                <div class="text-xs muted truncate">Calls ${sumMetric(ar,'connectedCalls')} • WA ${sumMetric(ar,'whatsappChatsClear')}</div>
+              </div>
             </div>`;
           }).join('')}
         </div>`;
@@ -1237,14 +1442,14 @@
 
     function openOpsBotDrawer(){
       openDrawer('Ops Reporting Bot','Rule-based Canwin HR reporting assistant',`
-        <div class="flex flex-wrap gap-1">${["Today's Summary","Mails vs WhatsApp","Other Works Breakdown","Pending Offer Letters","Top 5 Agents","Off-boarding Status"].map(q=>`<button data-bq="${esc(q)}" class="btn btn-sm">${esc(q)}</button>`).join('')}</div>
+        <div class="flex flex-wrap gap-1">${["Today's Summary","Top 5 Agents","Mails vs WhatsApp","Other Works Breakdown","Pending Offer Letters","Off-boarding Status"].map(q=>`<button data-bq="${esc(q)}" class="btn btn-sm">${esc(q)}</button>`).join('')}</div>
         <div id="bot-out" class="card p-3 flex flex-col gap-2 text-xs" style="min-height:220px;max-height:360px;overflow-y:auto;"><div>🤖 Ready! Click a prompt chip or ask a question below.</div></div>
-        <div class="flex gap-2"><input id="bot-inp" class="input flex-1" placeholder="Ask about Mails, Other Works, OL pending..." /><button id="bot-go" class="btn btn-primary btn-sm">Send</button></div>`);
+        <div class="flex gap-2"><input id="bot-inp" class="input flex-1" placeholder="Ask about Top Performance, Mails, Other Works..." /><button id="bot-go" class="btn btn-primary btn-sm">Send</button></div>`);
       const ask=q=>{
-        const rows=filteredRows(),ql=q.toLowerCase(),olA=sumMetric(rows,'olAssigned'),olR=sumMetric(rows,'olReleased');
+        const rows=filteredRows(),teamRows=filteredRows(true),ql=q.toLowerCase(),olA=sumMetric(rows,'olAssigned'),olR=sumMetric(rows,'olReleased');
         let ans=`Period (${state.cadence.toUpperCase()}): ${rows.length} rows | OL ${olR}/${olA} | Mails ${sumMetric(rows,'mails').toLocaleString()} | WhatsApp ${sumMetric(rows,'whatsappChatsClear').toLocaleString()} | Other Works ${sumMetric(rows,'otherWorks').toLocaleString()} | Selections ${sumMetric(rows,'overallSelections')}.`;
         if(ql.includes('pending'))ans=`Pending Offer Letters: ${Math.max(0,olA-olR)} (${olA} assigned - ${olR} released).`;
-        else if(ql.includes('top')){const m={};rows.forEach(r=>m[r.agent]=(m[r.agent]||0)+r.overallSelections);const top=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,5);ans=top.length?'Top 5 Agents: '+top.map(([a,v],i)=>`${i+1}. ${a} (${v})`).join(', '):'No data in current filter.';}
+        else if(ql.includes('top')||ql.includes('best')||ql.includes('rank')){const m=getTopMetricObj(),top=computeTopPerformers(teamRows,state.topMetric).slice(0,5);ans=top.length?`Top 5 (${m.label}): `+top.map(p=>`#${p.rank} ${p.agent} (${p.score.toLocaleString()})`).join(', '):'No data in current filter.';}
         else if(ql.includes('mail')||ql.includes('whatsapp'))ans=`Mails: ${sumMetric(rows,'mails').toLocaleString()} | WhatsApp Chats Clear: ${sumMetric(rows,'whatsappChatsClear').toLocaleString()}.`;
         else if(ql.includes('other'))ans=`Other Works numeric total: ${sumMetric(rows,'otherWorks').toLocaleString()} across ${rows.filter(r=>r.otherWorks).length} note rows.`;
         else if(ql.includes('off'))ans=`Off-boarding: ${sumMetric(rows,'offboardingIssued')} issued / ${sumMetric(rows,'offboardingAssigned')} assigned.`;
@@ -1268,16 +1473,19 @@
       if(state.user)renderActiveTab();
     }
 
-    function enterDashboard(user){
-      state.user=user;HeroSFX.snap();triggerHeroFX('snap',true);
+    function enterDashboard(user,animateReveal=false){
+      state.user=user;
+      const shell=document.getElementById('app-shell');
       document.getElementById('auth-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
+      shell.classList.remove('hidden');
+      if(animateReveal){shell.classList.remove('app-reveal');void shell.offsetWidth;shell.classList.add('app-reveal');}
       document.getElementById('um-initials').textContent=initialsOf(user.name);
       document.getElementById('um-name').textContent=user.name;
       document.getElementById('ud-name').textContent=user.name;
       document.getElementById('ud-email').textContent=user.email;
       document.getElementById('ud-role').textContent=user.role;
-      renderActiveTab();toast(`Welcome to CanwinOps, ${user.name}!`,'#10b981');
+      renderActiveTab();
+      if(animateReveal)toast(`Welcome to CanwinOps, ${user.name}!`,'#10b981');
     }
 
     async function init(){
@@ -1296,7 +1504,7 @@
         document.getElementById('form-reset').classList.toggle('hidden',t!=='reset');
         document.getElementById('auth-msg').classList.add('hidden');
       };
-      document.querySelectorAll('.auth-tab').forEach(b=>b.addEventListener('click',()=>setAuthTab(b.dataset.authTab)));
+      document.querySelectorAll('.auth-tab').forEach(b=>b.addEventListener('click',()=>{HeroSFX.click();spawnMiniSnap(b,20);setAuthTab(b.dataset.authTab);}));
       document.getElementById('link-forgot').addEventListener('click',()=>setAuthTab('reset'));
       document.querySelectorAll('[data-eye]').forEach(b=>b.addEventListener('click',()=>{const i=document.getElementById(b.dataset.eye);i.type=i.type==='password'?'text':'password';}));
 
@@ -1311,24 +1519,30 @@
 
       document.getElementById('form-signin').addEventListener('submit',async e=>{
         e.preventDefault();
+        if(snapBusy)return;
         const em=document.getElementById('si-email').value.trim().toLowerCase(),pw=document.getElementById('si-pass').value;
         const u=loadUsers().find(x=>x.email.toLowerCase()===em);
         if(!u){HeroSFX.error();return showAuthMsg('No account found for that email.');}
         if(await hashPassword(pw,u.salt)!==u.hash){HeroSFX.error();return showAuthMsg('Incorrect password.');}
-        setSession(u,document.getElementById('si-remember').checked);enterDashboard(u);
+        setSession(u,document.getElementById('si-remember').checked);
+        triggerThanosSnap('SNAP! WELCOME TO CANWINOPS',()=>enterDashboard(u,true));
       });
       document.getElementById('btn-admin-signin').addEventListener('click',()=>{
+        if(snapBusy)return;
         const u={name:'Pundarikaksha S',email:'admin@canwinhr.com',role:'HR Operations Admin'};
-        setSession(u,true);enterDashboard(u);
+        setSession(u,true);
+        triggerThanosSnap('SNAP! WELCOME TO CANWINOPS',()=>enterDashboard(u,true));
       });
       document.getElementById('form-signup').addEventListener('submit',async e=>{
         e.preventDefault();
+        if(snapBusy)return;
         const name=document.getElementById('su-name').value.trim(),email=document.getElementById('su-email').value.trim().toLowerCase(),role=document.getElementById('su-role').value,pw=document.getElementById('su-pass').value;
         if(pw!==document.getElementById('su-confirm').value){HeroSFX.error();return showAuthMsg('Passwords do not match.');}
         const users=loadUsers();
         if(users.some(x=>x.email.toLowerCase()===email)){HeroSFX.error();return showAuthMsg('An account with that email already exists.');}
         const salt=makeSalt(),nu={name,email,role,salt,hash:await hashPassword(pw,salt)};
-        users.push(nu);saveUsers(users);setSession(nu,true);enterDashboard(nu);
+        users.push(nu);saveUsers(users);setSession(nu,true);
+        triggerThanosSnap('SNAP! WELCOME TO CANWINOPS',()=>enterDashboard(nu,true));
       });
       document.getElementById('btn-send-code').addEventListener('click',()=>{
         const em=document.getElementById('rs-email').value.trim().toLowerCase();
@@ -1396,6 +1610,7 @@
         const ql=q.toLowerCase();
         const items=[
           ...['overview','analytics','agents','table','actions','settings'].map(t=>({label:`Tab: ${t.toUpperCase()}`,run:()=>{state.tab=t;renderActiveTab();}})),
+          {label:'Action: Jump to Top Performance',run:()=>{state.tab='overview';renderActiveTab();setTimeout(()=>document.getElementById('top-perf-card')?.scrollIntoView({behavior:'smooth'}),60);}},
           ...KPIS.map(k=>({label:`KPI: ${k.label}`,run:()=>openKPIDrawer(k.key)})),
           ...getAllAgentNames().map(a=>({label:`Agent: ${a}`,run:()=>openAgentDrawer(a)})),
           ...THEMES.map(t=>({label:`Theme: ${t.name}`,run:()=>{applyTheme(t.id);HeroSFX.heroFX();triggerHeroFX(t.fx);}})),
@@ -1425,7 +1640,7 @@
       updateSyncUI();
       syncLiveSheet(false);
       const saved=getSession();
-      if(saved)enterDashboard(saved);
+      if(saved)enterDashboard(saved,false);
     }
     window.addEventListener('DOMContentLoaded',init);
   </script>
