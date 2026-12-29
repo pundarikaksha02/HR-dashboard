@@ -14,6 +14,7 @@
       --font-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
       --bg-tex:radial-gradient(rgba(56,189,248,0.11) 1px,transparent 1px); --bg-tex-size:26px 26px;
     }
+    [data-theme="multiverse"]   { --bg-primary:#060312; --bg-surface:#110826; --bg-card:rgba(19,10,40,0.88); --border:rgba(251,191,36,0.34); --accent-1:#ea580c; --accent-2:#a855f7; --glow:#fbbf24; --text-main:#fffbeb; --text-muted:#c4b5fd; --bg-tex:radial-gradient(rgba(251,191,36,0.13) 1px,transparent 1px),radial-gradient(rgba(168,85,247,0.14) 1px,transparent 1px); --bg-tex-size:32px 32px; }
     [data-theme="ironman"]      { --bg-primary:#070a12; --bg-surface:#0f1629; --bg-card:rgba(19,14,22,0.88); --border:rgba(56,189,248,0.28); --accent-1:#dc2626; --accent-2:#f59e0b; --glow:#38bdf8; --text-main:#f8fafc; --text-muted:#94a3b8; --bg-tex:radial-gradient(rgba(56,189,248,0.11) 1px,transparent 1px); }
     [data-theme="thor"]         { --bg-primary:#050b18; --bg-surface:#0d1933; --bg-card:rgba(13,25,51,0.88); --border:rgba(96,165,250,0.3); --accent-1:#2563eb; --accent-2:#cbd5e1; --glow:#60a5fa; --text-main:#f1f5f9; --text-muted:#94a3b8; --bg-tex:linear-gradient(135deg,rgba(96,165,250,0.06) 25%,transparent 25%); }
     [data-theme="doomsday"]     { --bg-primary:#040d08; --bg-surface:#0a1c13; --bg-card:rgba(10,28,19,0.90); --border:rgba(16,185,129,0.3); --accent-1:#059669; --accent-2:#94a3b8; --glow:#10b981; --text-main:#ecfdf5; --text-muted:#86efac; --bg-tex:repeating-linear-gradient(45deg,rgba(16,185,129,0.05) 0 2px,transparent 2px 12px); }
@@ -79,6 +80,8 @@
     .btn-sm{padding:0.3rem 0.58rem;font-size:0.7rem;border-radius:7px}
     .btn-danger{border-color:rgba(239,68,68,0.5);color:#fca5a5}
     .btn-danger:hover:not(:disabled){background:rgba(239,68,68,0.2)}
+    .btn-portal-on{border-color:rgba(251,191,36,0.65)!important;color:#fde68a;box-shadow:0 0 10px rgba(245,158,11,0.24)}
+    .btn-portal-off{opacity:0.55}
     .input,.select {
       background:color-mix(in srgb,var(--bg-surface) 95%,transparent); color:var(--text-main);
       border:1px solid var(--border); border-radius:9px; padding:0.48rem 0.7rem; font-size:0.8rem;
@@ -145,6 +148,40 @@
       100%{opacity:0;transform:translate(-50%,-10px) scale(0.95)}
     }
 
+    /* Multiverse Portal Cinematic VFX Overlay */
+    #portal-overlay{
+      position:fixed;inset:0;z-index:920;pointer-events:none;
+      display:flex;align-items:center;justify-content:center;
+      opacity:0;visibility:hidden;
+    }
+    #portal-overlay.active{opacity:1;visibility:visible}
+    #portal-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none}
+    #portal-label{
+      position:relative;z-index:2;
+      padding:0.52rem 1.25rem;border-radius:999px;
+      background:rgba(6,3,18,0.82);
+      border:1.5px solid rgba(251,191,36,0.9);
+      color:#fef3c7;font-size:0.78rem;font-weight:800;
+      letter-spacing:0.14em;text-transform:uppercase;
+      text-shadow:0 0 14px rgba(251,191,36,0.85);
+      box-shadow:0 0 26px rgba(234,88,12,0.55),inset 0 0 12px rgba(168,85,247,0.45);
+      opacity:0;transform:scale(0.6);white-space:nowrap;max-width:88vw;overflow:hidden;text-overflow:ellipsis;
+    }
+    #portal-overlay.active #portal-label{
+      animation:portalLabelPop 0.66s cubic-bezier(.16,.84,.3,1) forwards;
+    }
+    @keyframes portalLabelPop{
+      0%{opacity:0;transform:scale(0.55);filter:blur(4px)}
+      28%{opacity:1;transform:scale(1.04);filter:blur(0)}
+      68%{opacity:1;transform:scale(1);filter:blur(0)}
+      100%{opacity:0;transform:scale(1.16);filter:blur(3px)}
+    }
+    .portal-emerge{animation:portalEmerge 0.44s cubic-bezier(.16,.84,.3,1)}
+    @keyframes portalEmerge{
+      0%{opacity:0.25;transform:scale(0.96);filter:brightness(1.28) saturate(1.25)}
+      100%{opacity:1;transform:scale(1);filter:brightness(1) saturate(1)}
+    }
+
     #app-shell{display:flex;min-height:100vh}
     .sidebar {
       width:232px; flex-shrink:0; position:sticky; top:0; height:100vh; overflow-y:auto;
@@ -156,7 +193,7 @@
       border-radius:10px; border:1px solid transparent; background:transparent; color:var(--text-muted);
       cursor:pointer; font-size:0.8rem; font-weight:600; text-align:left; transition:all 0.15s ease;
     }
-    .nav-btn:hover{background:rgba(255,255,255,0.05);color:var(--text-main)}
+    .nav-btn:hover{background:rgba(255,255,255,0.05);color:var(--text-main);border-color:color-mix(in srgb,#fbbf24 38%,transparent)}
     .nav-btn.active{background:color-mix(in srgb,var(--accent-1) 20%,var(--bg-surface));border-color:color-mix(in srgb,var(--glow) 45%,transparent);color:var(--text-main)}
     .app-content{flex:1 1 0%;min-width:0;display:flex;flex-direction:column}
     .topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg-primary) 92%,transparent);border-bottom:1px solid var(--border);backdrop-filter:blur(12px);padding:0.6rem 1rem}
@@ -169,11 +206,10 @@
     .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0.75rem}
     .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0.65rem}
     .kpi-card{padding:0.9rem;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
-    .kpi-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,0.42)}
+    .kpi-card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,0.42),0 0 14px rgba(251,191,36,0.16)}
     .bar-track{width:100%;height:6px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden}
     .bar-fill{height:100%;border-radius:999px;transition:width 0.3s ease}
 
-    /* Top Performance Leaderboard */
     .rank-card{padding:0.85rem;border-radius:12px;border:1px solid var(--border);background:color-mix(in srgb,var(--bg-primary) 72%,transparent);cursor:pointer;transition:transform 0.15s ease,border-color 0.2s ease,box-shadow 0.2s ease}
     .rank-card:hover{transform:translateY(-2px)}
     .rank-1{border-color:rgba(250,204,21,0.7);box-shadow:0 0 18px rgba(250,204,21,0.16)}
@@ -194,13 +230,13 @@
     thead th.sticky-col-1{z-index:3}
 
     .drawer-backdrop{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.58);backdrop-filter:blur(3px);display:flex;justify-content:flex-end}
-    .drawer-panel{width:100%;max-width:600px;height:100vh;overflow-y:auto;background:var(--bg-surface);border-left:1px solid var(--border);padding:1.15rem;display:flex;flex-direction:column;gap:0.9rem;animation:slideInRight 0.22s ease}
-    @keyframes slideInRight{from{transform:translateX(100%);opacity:0.6}to{transform:translateX(0);opacity:1}}
+    .drawer-panel{width:100%;max-width:600px;height:100vh;overflow-y:auto;background:var(--bg-surface);border-left:1px solid var(--border);padding:1.15rem;display:flex;flex-direction:column;gap:0.9rem;animation:slideInRight 0.24s cubic-bezier(.16,.84,.3,1)}
+    @keyframes slideInRight{from{transform:translateX(100%);opacity:0.4}to{transform:translateX(0);opacity:1}}
     .user-menu-wrap{position:relative}
     .user-dropdown{position:absolute;right:0;top:calc(100% + 6px);width:240px;padding:0.75rem;z-index:100}
     .modal-backdrop{position:fixed;inset:0;z-index:550;background:rgba(0,0,0,0.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:1rem}
     .modal-box{width:100%;max-width:600px;max-height:88vh;overflow-y:auto;padding:1.2rem}
-    #toasts{position:fixed;bottom:1.1rem;right:1.1rem;z-index:950;display:flex;flex-direction:column;gap:0.45rem;max-width:340px;pointer-events:none}
+    #toasts{position:fixed;bottom:1.1rem;right:1.1rem;z-index:970;display:flex;flex-direction:column;gap:0.45rem;max-width:340px;pointer-events:none}
     .toast{pointer-events:auto;padding:0.6rem 0.85rem;font-size:0.76rem;border-left:4px solid var(--glow)}
     #fx-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:950}
 
@@ -219,6 +255,10 @@
   </style>
 </head>
 <body data-theme="ironman">
+  <div id="portal-overlay" aria-hidden="true">
+    <canvas id="portal-canvas"></canvas>
+    <div id="portal-label">OPENING PORTAL</div>
+  </div>
   <canvas id="fx-canvas"></canvas>
   <div id="snap-banner" class="hidden">SNAP! WELCOME TO CANWINOPS</div>
   <div id="toasts"></div>
@@ -332,9 +372,10 @@
             </span>
           </div>
           <div class="flex items-center gap-1 flex-wrap">
-            <select id="top-theme-sel" class="select" style="padding:0.3rem 0.45rem;font-size:0.72rem;max-width:128px;" title="Quick Theme Switch"></select>
+            <select id="top-theme-sel" class="select" style="padding:0.3rem 0.45rem;font-size:0.72rem;max-width:138px;" title="Quick Theme Switch"></select>
+            <button id="btn-portal-toggle" class="btn btn-sm btn-portal-on" title="Toggle Multiverse Portal VFX on clicks">🌀 Portal</button>
             <button id="btn-fx" class="btn btn-sm" title="Trigger Hero FX">⚡ FX</button>
-            <button id="btn-sfx" class="btn btn-sm" title="Mute/Unmute UI SFX">🔊</button>
+            <button id="btn-sfx" class="btn btn-sm" title="Mute/Unmute UI &amp; Portal SFX">🔊</button>
             <button id="btn-quick-log" class="btn btn-primary btn-sm">+ Log Entry</button>
             <button id="btn-opsbot" class="btn btn-sm">🤖 Bot</button>
             <div class="user-menu-wrap">
@@ -357,7 +398,7 @@
   </div>
 
   <div id="drawer-backdrop" class="drawer-backdrop hidden">
-    <div class="drawer-panel">
+    <div id="drawer-panel" class="drawer-panel">
       <div class="flex items-center justify-between gap-2" style="border-bottom:1px solid var(--border);padding-bottom:0.7rem;">
         <div><h2 id="drawer-title" class="text-lg bold" style="margin:0;">Detail</h2><div id="drawer-sub" class="text-xs muted"></div></div>
         <button id="drawer-close" class="btn btn-sm">✕ Close</button>
@@ -443,6 +484,7 @@
     ];
 
     const THEMES = [
+      {id:'multiverse',name:'Multiverse Portal',color:'#fbbf24',fx:'spark'},
       {id:'ironman',name:'Iron Man',color:'#38bdf8',fx:'repulsor'},
       {id:'thor',name:'Thor',color:'#60a5fa',fx:'lightning'},
       {id:'doomsday',name:'Doctor Doom',color:'#10b981',fx:'emerald'},
@@ -497,6 +539,7 @@
 
     function heroSVG(id, c = '#38bdf8', sz = 18) {
       const m = {
+        multiverse:`<circle cx="12" cy="12" r="9.5" fill="none" stroke="${c}" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#a855f7" stroke-width="1.6"/><polygon points="12,5 18,12 12,19 6,12" fill="none" stroke="${c}" stroke-width="1.3"/><circle cx="12" cy="12" r="2.1" fill="#fff"/>`,
         ironman:`<circle cx="12" cy="12" r="9" fill="none" stroke="${c}" stroke-width="2"/><polygon points="12,6 17,15 7,15" fill="${c}" opacity=".85"/><circle cx="12" cy="12" r="2.2" fill="#fff"/>`,
         thor:`<path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="${c}"/>`,
         doomsday:`<path d="M12 3l8 4v6c0 5-3.5 7.5-8 8.5-4.5-1-8-3.5-8-8.5V7z" fill="none" stroke="${c}" stroke-width="2"/><path d="M7 11h10M9 15l3 2 3-2" stroke="${c}" stroke-width="1.8" fill="none"/>`,
@@ -518,7 +561,7 @@
         vision:`<polygon points="12,3 19,12 12,21 5,12" fill="none" stroke="${c}" stroke-width="2"/><polygon points="12,7 15.5,12 12,17 8.5,12" fill="${c}"/>`,
         silversurfer:`<ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-28 12 12)" fill="none" stroke="${c}" stroke-width="2"/><circle cx="12" cy="12" r="2.2" fill="${c}"/>`
       };
-      return `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true">${m[id]||m.ironman}</svg>`;
+      return `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true">${m[id]||m.multiverse}</svg>`;
     }
 
     const SCHEMA_FIELDS = [
@@ -556,6 +599,18 @@
     const lsSet = (k,v) => { try{localStorage.setItem(k,v);}catch{} };
     const safeJson = (s,fb) => { try{const v=JSON.parse(s);return v??fb;}catch{return fb;} };
     const normHdr = h => String(h||'').replace(/^\uFEFF/,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    const prefersReducedMotion = () => { try{return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch{return false;} };
+
+    function eventOrigin(ev, fallbackEl) {
+      if (ev && typeof ev.clientX === 'number' && typeof ev.clientY === 'number' && (ev.clientX !== 0 || ev.clientY !== 0)) {
+        return { x: ev.clientX, y: ev.clientY };
+      }
+      if (fallbackEl && fallbackEl.getBoundingClientRect) {
+        const r = fallbackEl.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      }
+      return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    }
 
     function stripCommas(str) {
       let s=String(str||''),p;
@@ -625,6 +680,9 @@
       HeroSFX.click();toast(label,'#10b981');
     }
 
+    /* =========================================================================
+       SOUND ENGINE (UI SFX + PORTAL WHOOSH — ZERO BACKGROUND MUSIC)
+       ========================================================================= */
     const HeroSFX = {
       ctx:null, enabled:lsGet('cw_sfx','true')!=='false',
       arm(){try{if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;this.ctx=new AC();}if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});return this.ctx;}catch{return null;}},
@@ -639,6 +697,26 @@
       save(){this.tone(520,780,0.11,'sine',0.08);setTimeout(()=>this.tone(780,1040,0.14,'triangle',0.07),70);},
       error(){this.tone(210,140,0.18,'sawtooth',0.07);},
       heroFX(){this.tone(420,960,0.16,'sawtooth',0.06);},
+      portal(){
+        if(!this.enabled)return;const ctx=this.arm();if(!ctx)return;
+        const t=ctx.currentTime,dur=0.46;
+        // Filtered cosmic whoosh
+        const len=Math.floor(ctx.sampleRate*dur),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+        for(let i=0;i<len;i++){d[i]=(Math.random()*2-1)*Math.sin((i/len)*Math.PI);}
+        const noise=ctx.createBufferSource();noise.buffer=buf;
+        const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.Q.value=2.4;
+        bp.frequency.setValueAtTime(220,t);bp.frequency.exponentialRampToValueAtTime(1550,t+0.19);bp.frequency.exponentialRampToValueAtTime(340,t+dur);
+        const ng=ctx.createGain();ng.gain.setValueAtTime(0.001,t);ng.gain.linearRampToValueAtTime(0.17,t+0.1);ng.gain.exponentialRampToValueAtTime(0.001,t+dur);
+        noise.connect(bp);bp.connect(ng);ng.connect(ctx.destination);noise.start(t);
+        // Mystic sling-ring shimmer
+        const o1=ctx.createOscillator(),o2=ctx.createOscillator(),sg=ctx.createGain();
+        o1.type='triangle';o2.type='sine';
+        o1.frequency.setValueAtTime(240,t);o1.frequency.exponentialRampToValueAtTime(540,t+0.26);o1.frequency.exponentialRampToValueAtTime(320,t+dur);
+        o2.frequency.setValueAtTime(480,t);o2.frequency.exponentialRampToValueAtTime(1080,t+0.22);o2.frequency.exponentialRampToValueAtTime(640,t+dur);
+        sg.gain.setValueAtTime(0.001,t);sg.gain.linearRampToValueAtTime(0.055,t+0.09);sg.gain.exponentialRampToValueAtTime(0.001,t+dur);
+        o1.connect(sg);o2.connect(sg);sg.connect(ctx.destination);
+        o1.start(t);o2.start(t);o1.stop(t+dur+0.02);o2.stop(t+dur+0.02);
+      },
       snap(){
         if(!this.enabled)return;const ctx=this.arm();if(!ctx)return;
         const len=Math.floor(ctx.sampleRate*0.28),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
@@ -649,6 +727,252 @@
       }
     };
 
+    /* =========================================================================
+       CINEMATIC MULTIVERSE PORTAL ENGINE (SLING-RING MANDALA + SPARK STREAKS)
+       ========================================================================= */
+    const portalOverlay = document.getElementById('portal-overlay');
+    const portalCanvas = document.getElementById('portal-canvas');
+    const portalLabelEl = document.getElementById('portal-label');
+    const pCtx = portalCanvas.getContext('2d');
+    let portalGen = 0, portalRaf = null, portalMidTimer = null, portalEndTimer = null;
+
+    function resizePortalCanvas() {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      portalCanvas.width = Math.floor(window.innerWidth * dpr);
+      portalCanvas.height = Math.floor(window.innerHeight * dpr);
+      portalCanvas.style.width = window.innerWidth + 'px';
+      portalCanvas.style.height = window.innerHeight + 'px';
+      pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizePortalCanvas);
+    resizePortalCanvas();
+
+    function cancelPortalVFX() {
+      portalGen++;
+      if (portalRaf) { cancelAnimationFrame(portalRaf); portalRaf = null; }
+      if (portalMidTimer) { clearTimeout(portalMidTimer); portalMidTimer = null; }
+      if (portalEndTimer) { clearTimeout(portalEndTimer); portalEndTimer = null; }
+      portalOverlay.classList.remove('active');
+      pCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+
+    function applyEmergeAnim(target) {
+      if (!target) return;
+      target.classList.remove('portal-emerge');
+      void target.offsetWidth;
+      target.classList.add('portal-emerge');
+    }
+
+    function triggerPortalTransition({ x, y, label = 'MULTIVERSE PORTAL', color = '#fbbf24', onMid = null, emergeTarget = 'tab', force = false } = {}) {
+      if (!force && (!state.portalVfx || prefersReducedMotion())) {
+        if (onMid) onMid();
+        return;
+      }
+      cancelPortalVFX();
+      const myGen = portalGen;
+      const W = window.innerWidth, H = window.innerHeight;
+      const ox = (typeof x === 'number' && !isNaN(x)) ? x : W / 2;
+      const oy = (typeof y === 'number' && !isNaN(y)) ? y : H / 2;
+      const cx = W / 2, cy = H / 2;
+      const maxR = Math.min(W, H) * 0.34 + 70;
+      const accent = color || '#fbbf24';
+      const totalMs = 660;
+      const t0 = performance.now();
+      const sparks = [];
+      let midFired = false;
+
+      HeroSFX.portal();
+      portalLabelEl.textContent = label.length > 36 ? label.slice(0, 35) + '…' : label;
+      portalOverlay.classList.remove('active');
+      void portalOverlay.offsetWidth;
+      portalOverlay.classList.add('active');
+
+      const fireMid = () => {
+        if (midFired || myGen !== portalGen) return;
+        midFired = true;
+        if (onMid) onMid();
+        if (emergeTarget === 'tab') applyEmergeAnim(document.getElementById('tab-container'));
+        else if (emergeTarget === 'drawer') applyEmergeAnim(document.getElementById('drawer-panel'));
+      };
+      portalMidTimer = setTimeout(fireMid, 250);
+
+      function spawnSparks(px, py, rad, count, rot) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const speed = 3.6 + Math.random() * 7.8;
+          const tx = -Math.sin(a), ty = Math.cos(a);
+          const rx = Math.cos(a), ry = Math.sin(a);
+          const bx = px + rx * rad, by = py + ry * rad;
+          const colPick = i % 5 === 0 ? accent : (i % 4 === 0 ? '#a855f7' : (i % 3 === 0 ? '#fef3c7' : '#f59e0b'));
+          sparks.push({
+            x: bx, y: by, px: bx, py: by,
+            vx: (tx * 0.85 + rx * 0.45) * speed + Math.cos(rot) * 1.1,
+            vy: (ty * 0.85 + ry * 0.45) * speed + Math.sin(rot) * 1.1,
+            life: 1, decay: 0.032 + Math.random() * 0.035,
+            size: 1.2 + Math.random() * 2.1, c: colPick
+          });
+        }
+        if (sparks.length > 260) sparks.splice(0, sparks.length - 260);
+      }
+
+      function drawMandala(px, py, rad, angle, alpha) {
+        if (rad < 4 || alpha <= 0.01) return;
+        pCtx.save();
+        pCtx.translate(px, py);
+        pCtx.globalAlpha = alpha;
+
+        // Outer astral rift glow (violet + accent)
+        const outerGrad = pCtx.createRadialGradient(0, 0, rad * 0.72, 0, 0, rad * 1.38);
+        outerGrad.addColorStop(0, 'rgba(251,191,36,0.0)');
+        outerGrad.addColorStop(0.45, 'rgba(234,88,12,0.34)');
+        outerGrad.addColorStop(0.75, 'rgba(168,85,247,0.22)');
+        outerGrad.addColorStop(1, 'rgba(6,3,18,0)');
+        pCtx.fillStyle = outerGrad;
+        pCtx.beginPath(); pCtx.arc(0, 0, rad * 1.38, 0, Math.PI * 2); pCtx.fill();
+
+        // Inner multiverse swirl core
+        const coreGrad = pCtx.createRadialGradient(0, 0, 0, 0, 0, rad * 0.94);
+        coreGrad.addColorStop(0, 'rgba(254,243,199,0.24)');
+        coreGrad.addColorStop(0.35, 'rgba(168,85,247,0.20)');
+        coreGrad.addColorStop(0.72, 'rgba(56,189,248,0.16)');
+        coreGrad.addColorStop(1, 'rgba(234,88,12,0.36)');
+        pCtx.fillStyle = coreGrad;
+        pCtx.beginPath(); pCtx.arc(0, 0, rad * 0.94, 0, Math.PI * 2); pCtx.fill();
+
+        // Counter-rotating rune squares (Eldritch seal)
+        pCtx.save(); pCtx.rotate(angle);
+        pCtx.strokeStyle = '#fbbf24'; pCtx.lineWidth = 1.6;
+        const sq = rad * 0.74;
+        pCtx.strokeRect(-sq * 0.707, -sq * 0.707, sq * 1.414, sq * 1.414);
+        pCtx.rotate(Math.PI / 4);
+        pCtx.strokeStyle = accent; pCtx.lineWidth = 1.3;
+        pCtx.strokeRect(-sq * 0.707, -sq * 0.707, sq * 1.414, sq * 1.414);
+        pCtx.restore();
+
+        // Outer rune ticks & dashed astral rings
+        pCtx.save(); pCtx.rotate(-angle * 1.35);
+        pCtx.strokeStyle = '#fde68a'; pCtx.lineWidth = 2.2;
+        pCtx.setLineDash([14, 9, 5, 9]);
+        pCtx.beginPath(); pCtx.arc(0, 0, rad * 0.91, 0, Math.PI * 2); pCtx.stroke();
+        pCtx.setLineDash([]);
+        for (let k = 0; k < 24; k++) {
+          const ang = (k / 24) * Math.PI * 2;
+          pCtx.strokeStyle = k % 3 === 0 ? '#fef3c7' : '#f59e0b';
+          pCtx.lineWidth = k % 3 === 0 ? 2.2 : 1.1;
+          pCtx.beginPath();
+          pCtx.moveTo(Math.cos(ang) * rad * 0.93, Math.sin(ang) * rad * 0.93);
+          pCtx.lineTo(Math.cos(ang) * rad * (k % 3 === 0 ? 1.07 : 1.01), Math.sin(ang) * rad * (k % 3 === 0 ? 1.07 : 1.01));
+          pCtx.stroke();
+        }
+        pCtx.restore();
+
+        // Hot molten sling-ring rim
+        pCtx.strokeStyle = '#ea580c'; pCtx.lineWidth = 6.5;
+        pCtx.shadowColor = '#fbbf24'; pCtx.shadowBlur = 22;
+        pCtx.beginPath(); pCtx.arc(0, 0, rad, 0, Math.PI * 2); pCtx.stroke();
+
+        pCtx.strokeStyle = '#fef3c7'; pCtx.lineWidth = 2.1;
+        pCtx.beginPath(); pCtx.arc(0, 0, rad, 0, Math.PI * 2); pCtx.stroke();
+
+        // Violet/cyan secondary chromatic rift edge
+        pCtx.shadowBlur = 12; pCtx.shadowColor = '#a855f7';
+        pCtx.strokeStyle = 'rgba(192,132,252,0.55)'; pCtx.lineWidth = 1.4;
+        pCtx.beginPath(); pCtx.arc(0, 0, rad * 1.11, 0, Math.PI * 2); pCtx.stroke();
+
+        pCtx.restore();
+      }
+
+      function frame(now) {
+        if (myGen !== portalGen) return;
+        const p = Math.min(1, (now - t0) / totalMs);
+        pCtx.clearRect(0, 0, W, H);
+
+        const openT = Math.min(1, p / 0.42);
+        const easeOpen = 1 - Math.pow(1 - openT, 3);
+        const closeT = p > 0.42 ? (p - 0.42) / 0.58 : 0;
+
+        // Smooth glide from exact click coordinate to center of screen
+        const px = ox + (cx - ox) * easeOpen;
+        const py = oy + (cy - oy) * easeOpen;
+        const rad = p <= 0.42
+          ? Math.max(8, maxR * easeOpen)
+          : maxR * (1 + closeT * 1.85);
+        const alpha = p <= 0.42
+          ? Math.min(1, 0.25 + openT * 0.9)
+          : Math.max(0, 1 - Math.pow(closeT, 1.35));
+
+        // Brief cinematic cosmic darken vignette
+        if (alpha > 0.02) {
+          const bgGrad = pCtx.createRadialGradient(px, py, rad * 0.35, px, py, Math.max(W, H) * 0.8);
+          bgGrad.addColorStop(0, `rgba(6,3,18,${(0.18 * alpha).toFixed(3)})`);
+          bgGrad.addColorStop(1, `rgba(4,2,14,${(0.68 * alpha).toFixed(3)})`);
+          pCtx.fillStyle = bgGrad;
+          pCtx.fillRect(0, 0, W, H);
+        }
+
+        // Energy tether streak from click origin during ignition
+        if (p < 0.32 && (Math.abs(ox - px) + Math.abs(oy - py)) > 10) {
+          pCtx.save();
+          pCtx.strokeStyle = `rgba(251,191,36,${((1 - p / 0.32) * 0.75).toFixed(3)})`;
+          pCtx.lineWidth = 2.5;
+          pCtx.beginPath(); pCtx.moveTo(ox, oy); pCtx.lineTo(px, py); pCtx.stroke();
+          pCtx.restore();
+        }
+
+        const rot = p * Math.PI * 2.2;
+        drawMandala(px, py, rad, rot, alpha);
+
+        // Emit tangential sparks
+        if (p < 0.72) spawnSparks(px, py, rad, p < 0.42 ? 12 : 7, rot);
+
+        // Expanding shockwave ring
+        if (p > 0.22 && p < 0.85) {
+          const wt = (p - 0.22) / 0.63;
+          pCtx.save();
+          pCtx.strokeStyle = `rgba(56,189,248,${((1 - wt) * 0.48).toFixed(3)})`;
+          pCtx.lineWidth = 3 * (1 - wt) + 0.5;
+          pCtx.beginPath(); pCtx.arc(px, py, rad * 0.95 + wt * Math.max(W, H) * 0.45, 0, Math.PI * 2); pCtx.stroke();
+          pCtx.restore();
+        }
+
+        // Render sparks with velocity motion streaks
+        pCtx.save();
+        pCtx.lineCap = 'round';
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.px = s.x; s.py = s.y;
+          s.x += s.vx; s.y += s.vy;
+          s.vy += 0.14;
+          s.vx *= 0.965; s.vy *= 0.965;
+          s.life -= s.decay;
+          if (s.life <= 0) { sparks.splice(i, 1); continue; }
+          pCtx.globalAlpha = Math.max(0, s.life);
+          pCtx.strokeStyle = s.c;
+          pCtx.lineWidth = s.size;
+          pCtx.beginPath(); pCtx.moveTo(s.px, s.py); pCtx.lineTo(s.x, s.y); pCtx.stroke();
+        }
+        pCtx.restore();
+
+        if (p >= 0.40 && !midFired) fireMid();
+
+        if (p < 1 || sparks.length > 0) {
+          portalRaf = requestAnimationFrame(frame);
+        } else {
+          portalRaf = null;
+          portalOverlay.classList.remove('active');
+          pCtx.clearRect(0, 0, W, H);
+        }
+      }
+
+      portalRaf = requestAnimationFrame(frame);
+      portalEndTimer = setTimeout(() => {
+        if (myGen === portalGen && !portalRaf) portalOverlay.classList.remove('active');
+      }, totalMs + 900);
+    }
+
+    /* =========================================================================
+       THANOS SNAP & HERO FX CANVAS
+       ========================================================================= */
     const fxCanvas=document.getElementById('fx-canvas'),fxCtx=fxCanvas.getContext('2d');
     let fxParticles=[],fxActive=false,snapBusy=false;
     function resizeFX(){fxCanvas.width=window.innerWidth;fxCanvas.height=window.innerHeight;}
@@ -728,6 +1052,9 @@
       setTimeout(()=>{if(targetEl)targetEl.classList.remove('thanos-dissolve');if(onDone)onDone();snapBusy=false;},920);
     }
 
+    /* =========================================================================
+       SALTED SHA-256 AUTH
+       ========================================================================= */
     async function hashPassword(password,salt){
       const input=salt+':'+password;
       try{
@@ -760,10 +1087,14 @@
     }
     function showAuthMsg(t,type='err'){const el=document.getElementById('auth-msg');el.textContent=t;el.className=`auth-msg ${type} mb-3`;}
 
+    /* =========================================================================
+       STATE, LIVE GOOGLE SHEETS CSV PIPELINE & PARSER
+       ========================================================================= */
     const state = {
       user:null, tab:'overview', theme:lsGet('cw_theme','ironman'),
       topMetric:lsGet('cw_top_metric','overallSelections'),
       mixMode:lsGet('cw_mix','true')!=='false', fxEnabled:lsGet('cw_fx','true')!=='false',
+      portalVfx:lsGet('cw_portal_vfx','true')!=='false',
       cadence:'monthly', agentFilter:'', search:'', sortKey:'dateObj', sortDir:-1, page:1, pageSize:25,
       csvUrl:lsGet('cw_csv_url',DEFAULT_CSV_URL), autoSync:lsGet('cw_autosync','true')!=='false',
       syncTimer:15, isLive:false, sourceMode:'syncing', lastSyncError:'',
@@ -776,6 +1107,14 @@
 
     const getTarget = k => state.targets[k]!==undefined?Number(state.targets[k]):(KPIS.find(x=>x.key===k)?.target||100);
     const getTopMetricObj = () => TOP_METRICS.find(m=>m.key===state.topMetric)||TOP_METRICS[0];
+
+    function updatePortalToggleUI() {
+      const btn = document.getElementById('btn-portal-toggle');
+      if (!btn) return;
+      btn.classList.toggle('btn-portal-on', state.portalVfx);
+      btn.classList.toggle('btn-portal-off', !state.portalVfx);
+      btn.title = `Multiverse Portal VFX: ${state.portalVfx ? 'ON' : 'OFF'} (click to toggle)`;
+    }
 
     function getAllAgentNames() {
       const m = new Map();
@@ -903,14 +1242,10 @@
         if(!map.has(ag))map.set(ag,{agent:ag,score:0,olR:0,olA:0,calls:0,docs:0,wa:0,mails:0,other:0,sel:0,logs:0});
         const p=map.get(ag);
         p.score += metricKey==='otherWorks'?(Number(r.otherWorksCount)||0):(Number(r[metricKey])||0);
-        p.olR += Number(r.olReleased)||0;
-        p.olA += Number(r.olAssigned)||0;
-        p.calls += Number(r.connectedCalls)||0;
-        p.docs += Number(r.documentsRecieved)||0;
-        p.wa += Number(r.whatsappChatsClear)||0;
-        p.mails += Number(r.mails)||0;
-        p.other += Number(r.otherWorksCount)||0;
-        p.sel += Number(r.overallSelections)||0;
+        p.olR += Number(r.olReleased)||0; p.olA += Number(r.olAssigned)||0;
+        p.calls += Number(r.connectedCalls)||0; p.docs += Number(r.documentsRecieved)||0;
+        p.wa += Number(r.whatsappChatsClear)||0; p.mails += Number(r.mails)||0;
+        p.other += Number(r.otherWorksCount)||0; p.sel += Number(r.overallSelections)||0;
         p.logs += 1;
       });
       const list=[...map.values()];
@@ -957,9 +1292,26 @@
     function syncBannerHTML(){
       if(state.rows.length>0&&state.sourceMode!=='error')return'';
       if(state.sourceMode==='syncing')return`<div class="sync-banner"><span><strong>Syncing live Google Sheet...</strong> Pulling latest rows from your published CSV URL.</span><span class="mono muted">Auto-refresh: 15s</span></div>`;
-      if(state.sourceMode==='error')return`<div class="sync-banner err"><span><strong>Live Sync Error:</strong> ${esc(state.lastSyncError||'Could not reach CSV URL')}. Showing ${allRows().length} local rows.</span><div class="flex gap-2"><button type="button" class="btn btn-sm" onclick="syncLiveSheet(true)">↻ Retry Sync</button><button type="button" class="btn btn-sm" onclick="state.tab='settings';renderActiveTab();">⚙ Upload / Paste CSV</button></div></div>`;
+      if(state.sourceMode==='error')return`<div class="sync-banner err"><span><strong>Live Sync Error:</strong> ${esc(state.lastSyncError||'Could not reach CSV URL')}. Showing ${allRows().length} local rows.</span><div class="flex gap-2"><button type="button" class="btn btn-sm" onclick="syncLiveSheet(true)">↻ Retry Sync</button><button type="button" class="btn btn-sm" onclick="portalGoTab('settings',event,this)">⚙ Upload / Paste CSV</button></div></div>`;
       if(state.rows.length===0)return`<div class="sync-banner"><span><strong>Live Sheet Connected:</strong> No data rows found yet. Submit a form response or add a Quick Log Entry.</span><button type="button" class="btn btn-sm" onclick="syncLiveSheet(true)">↻ Refresh</button></div>`;
       return'';
+    }
+
+    function portalGoTab(tabId, ev, el) {
+      const origin = eventOrigin(ev, el);
+      const tNames = {overview:'OVERVIEW',analytics:'ANALYTICS',agents:'HR AGENTS',table:'DATA TABLE',actions:'ACTION CENTER',settings:'SETTINGS & THEMES'};
+      const t = THEMES.find(x => x.id === state.theme) || THEMES[0];
+      triggerPortalTransition({
+        x: origin.x, y: origin.y,
+        label: `ENTERING: ${tNames[tabId] || tabId.toUpperCase()}`,
+        color: t.color, emergeTarget: 'tab',
+        onMid: () => {
+          state.tab = tabId;
+          document.getElementById('sidebar').classList.remove('open');
+          document.getElementById('sidebar-backdrop').classList.remove('open');
+          renderActiveTab();
+        }
+      });
     }
 
     function updateSyncUI(){
@@ -1013,6 +1365,9 @@
       a.download=name;a.click();HeroSFX.click();toast(`Exported ${rows.length} rows`,'#10b981');
     }
 
+    /* =========================================================================
+       ZERO-CDN CANVAS CHARTS
+       ========================================================================= */
     function drawTrendCanvas(id,rows,key,color){
       const c=document.getElementById(id);if(!c)return;
       const ctx=c.getContext('2d'),byDay={};
@@ -1086,6 +1441,9 @@
       ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--bg-surface').trim()||'#0e1424';ctx.fill();
     }
 
+    /* =========================================================================
+       RENDER VIEWS
+       ========================================================================= */
     function renderTopPerformanceHTML(teamRows){
       const ranked=computeTopPerformers(teamRows,state.topMetric),top5=ranked.slice(0,5),m=getTopMetricObj();
       const maxScore=Math.max(1,top5[0]?.score||0);
@@ -1097,7 +1455,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="text-sm bold upper" style="margin:0;">🏆 Top Performance</h2>
-              <div class="text-xs muted">Team leaderboard by <strong>${esc(m.label)}</strong> (${state.cadence.toUpperCase()}) • Click any performer for full profile</div>
+              <div class="text-xs muted">Team leaderboard by <strong>${esc(m.label)}</strong> (${state.cadence.toUpperCase()}) • Click any performer to open portal profile</div>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
               <select id="ov-top-metric" class="select" style="padding:0.32rem 0.55rem;font-size:0.74rem;">
@@ -1109,7 +1467,7 @@
           ${top5.length?`
             <div class="grid-podium">
               ${top5.slice(0,3).map((p,i)=>`
-                <div class="rank-card ${rankCls[i]} ${state.agentFilter===p.agent?'rank-active':''}" data-top-ag="${esc(p.agent)}">
+                <div class="rank-card ${rankCls[i]} ${state.agentFilter===p.agent?'rank-active':''}" data-top-ag="${esc(p.agent)}" data-top-col="${rankCols[i]}">
                   <div class="flex items-center justify-between gap-2">
                     <span class="pill" style="border-color:${rankCols[i]};color:${rankCols[i]};">${medals[i]} Rank #${p.rank}</span>
                     <span class="text-xs muted">${p.logs} log${p.logs===1?'':'s'}</span>
@@ -1127,7 +1485,7 @@
             </div>
             ${top5.length>3?`<div class="flex flex-col gap-2">
               ${top5.slice(3).map(p=>`
-                <div class="rank-row ${state.agentFilter===p.agent?'rank-active':''}" data-top-ag="${esc(p.agent)}">
+                <div class="rank-row ${state.agentFilter===p.agent?'rank-active':''}" data-top-ag="${esc(p.agent)}" data-top-col="${m.color}">
                   <span class="mono bold text-xs" style="width:26px;color:var(--text-muted);">#${p.rank}</span>
                   <div class="flex items-center justify-center shrink-0 bold text-xs" style="width:30px;height:30px;border-radius:8px;border:1px solid var(--border);color:var(--glow);">${initialsOf(p.agent)}</div>
                   <div class="min-w-0 flex-1">
@@ -1157,7 +1515,7 @@
       el.innerHTML=`
         ${syncBannerHTML()}
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div><h1 class="text-xl bold" style="margin:0;">Operations Overview</h1><div class="text-xs muted">Showing ${rows.length} entries (${state.cadence.toUpperCase()}) • Click any KPI card or top performer for details</div></div>
+          <div><h1 class="text-xl bold" style="margin:0;">Operations Overview</h1><div class="text-xs muted">Showing ${rows.length} entries (${state.cadence.toUpperCase()}) • Click any KPI card or tab to open a Multiverse Portal</div></div>
           <div class="flex gap-2 flex-wrap">
             <span class="pill" style="border-color:#38bdf8;color:#7dd3fc;">Pending OL: ${pendingOL.toLocaleString()}</span>
             <span class="pill" style="border-color:#a855f7;color:#d8b4fe;">WhatsApp Clear: ${sumMetric(rows,'whatsappChatsClear').toLocaleString()}</span>
@@ -1173,7 +1531,7 @@
             return `<div class="card kpi-card" data-kpi="${k.key}" style="border-top:3px solid ${c};">
               <div class="flex items-start justify-between gap-2"><span class="text-xs muted upper semibold">${esc(k.label)}</span><span class="shrink-0">${heroSVG(k.hero,c,18)}</span></div>
               <div class="text-2xl bold tnum mt-2">${v.toLocaleString()}</div>
-              ${k.isCountOnly?'':`<div class="mt-2"><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${rag};"></div></div><div class="flex justify-between text-xs mt-1"><span style="color:${rag};">${pct}% of ${t.toLocaleString()}</span><span class="muted">Details →</span></div></div>`}
+              ${k.isCountOnly?'':`<div class="mt-2"><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${rag};"></div></div><div class="flex justify-between text-xs mt-1"><span style="color:${rag};">${pct}% of ${t.toLocaleString()}</span><span class="muted">Portal →</span></div></div>`}
             </div>`;
           }).join('')}
         </div>
@@ -1182,10 +1540,25 @@
           <div class="card p-4"><h3 class="text-xs bold upper mb-2" style="margin:0 0 0.5rem;">Offer &amp; Selection Funnel</h3><canvas id="ov-funnel" width="520" height="200" style="width:100%;height:200px;"></canvas></div>
           <div class="card p-4"><h3 class="text-xs bold upper mb-2" style="margin:0 0 0.5rem;">Daily OL Released Trend</h3><canvas id="ov-trend" width="520" height="200" style="width:100%;height:200px;"></canvas></div>
         </div>`;
-      el.querySelectorAll('[data-kpi]').forEach(c=>c.addEventListener('click',()=>openKPIDrawer(c.dataset.kpi)));
-      el.querySelectorAll('[data-top-ag]').forEach(c=>c.addEventListener('click',()=>openAgentDrawer(c.dataset.topAg)));
+      el.querySelectorAll('[data-kpi]').forEach(c=>c.addEventListener('click',ev=>{
+        const k=KPIS.find(x=>x.key===c.dataset.kpi);
+        const o=eventOrigin(ev,c);
+        triggerPortalTransition({
+          x:o.x, y:o.y, label:`PORTAL: ${k?k.label.toUpperCase():'KPI'}`,
+          color:k?k.color:'#fbbf24', emergeTarget:'drawer',
+          onMid:()=>openKPIDrawer(c.dataset.kpi,true)
+        });
+      }));
+      el.querySelectorAll('[data-top-ag]').forEach(c=>c.addEventListener('click',ev=>{
+        const o=eventOrigin(ev,c);
+        triggerPortalTransition({
+          x:o.x, y:o.y, label:`AGENT: ${c.dataset.topAg.toUpperCase()}`,
+          color:c.dataset.topCol||'#fbbf24', emergeTarget:'drawer',
+          onMid:()=>openAgentDrawer(c.dataset.topAg,true)
+        });
+      }));
       document.getElementById('ov-top-metric')?.addEventListener('change',e=>{state.topMetric=e.target.value;lsSet('cw_top_metric',state.topMetric);HeroSFX.click();renderOverview(el);});
-      document.getElementById('btn-view-analytics')?.addEventListener('click',()=>{state.tab='analytics';HeroSFX.click();renderActiveTab();});
+      document.getElementById('btn-view-analytics')?.addEventListener('click',ev=>portalGoTab('analytics',ev,ev.currentTarget));
       drawBarFunnel('ov-funnel',[['OL Assigned',sumMetric(rows,'olAssigned'),'#38bdf8'],['OL Released',sumMetric(rows,'olReleased'),'#e11d48'],['Sel Clients',sumMetric(rows,'selectionsAllClients'),'#fde047'],['Overall Sel',sumMetric(rows,'overallSelections'),'#facc15']]);
       drawTrendCanvas('ov-trend',rows,'olReleased','#38bdf8');
     }
@@ -1225,11 +1598,11 @@
       const medals={1:'🥇 #1',2:'🥈 #2',3:'🥉 #3'};
       el.innerHTML=`
         ${syncBannerHTML()}
-        <div class="flex flex-wrap items-center justify-between gap-2"><h1 class="text-xl bold" style="margin:0;">HR Agents Directory (${names.length} Agents)</h1><span class="text-xs muted">Badges reflect Top 3 by ${esc(getTopMetricObj().label)} • Click any card for Profile Drawer</span></div>
+        <div class="flex flex-wrap items-center justify-between gap-2"><h1 class="text-xl bold" style="margin:0;">HR Agents Directory (${names.length} Agents)</h1><span class="text-xs muted">Badges reflect Top 3 by ${esc(getTopMetricObj().label)} • Click any card for portal profile</span></div>
         <div class="grid-agents">
           ${names.map((ag,i)=>{
             const t=THEMES[i%THEMES.length],ar=rows.filter(r=>r.agent===ag),rk=rankMap.get(ag);
-            return `<div class="card p-3 flex items-center gap-3 ${rk===1?'rank-1':''}" data-ag="${esc(ag)}" style="cursor:pointer;border-left:3px solid ${t.color};">
+            return `<div class="card p-3 flex items-center gap-3 ${rk===1?'rank-1':''}" data-ag="${esc(ag)}" data-ag-col="${t.color}" style="cursor:pointer;border-left:3px solid ${t.color};">
               <div class="flex items-center justify-center shrink-0 bold text-xs" style="width:38px;height:38px;border-radius:10px;border:1px solid ${t.color};color:${t.color};">${initialsOf(ag)}</div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-1"><span class="bold text-sm truncate">${esc(ag)}</span>${rk?`<span class="pill shrink-0" style="padding:0.1rem 0.4rem;font-size:0.62rem;border-color:${rk===1?'#facc15':rk===2?'#cbd5e1':'#fb923c'};color:${rk===1?'#facc15':rk===2?'#cbd5e1':'#fb923c'};">${medals[rk]}</span>`:''}</div>
@@ -1239,7 +1612,14 @@
             </div>`;
           }).join('')}
         </div>`;
-      el.querySelectorAll('[data-ag]').forEach(c=>c.addEventListener('click',()=>openAgentDrawer(c.dataset.ag)));
+      el.querySelectorAll('[data-ag]').forEach(c=>c.addEventListener('click',ev=>{
+        const o=eventOrigin(ev,c);
+        triggerPortalTransition({
+          x:o.x, y:o.y, label:`AGENT: ${c.dataset.ag.toUpperCase()}`,
+          color:c.dataset.agCol||'#fbbf24', emergeTarget:'drawer',
+          onMid:()=>openAgentDrawer(c.dataset.ag,true)
+        });
+      }));
     }
 
     function renderDataTableBody(slot){
@@ -1309,7 +1689,13 @@
         <div id="dt-body-slot" class="card p-2"></div>`;
       const slot=document.getElementById('dt-body-slot');renderDataTableBody(slot);
       document.getElementById('dt-search').addEventListener('input',e=>{state.search=e.target.value;state.page=1;renderDataTableBody(slot);});
-      document.getElementById('dt-verify').addEventListener('click',()=>{state.tab='settings';renderActiveTab();setTimeout(()=>document.getElementById('col-inspector-card')?.scrollIntoView({behavior:'smooth'}),60);});
+      document.getElementById('dt-verify').addEventListener('click',ev=>{
+        const o=eventOrigin(ev,ev.currentTarget);
+        triggerPortalTransition({
+          x:o.x,y:o.y,label:'ENTERING: COLUMN INSPECTOR',color:'#38bdf8',emergeTarget:'tab',
+          onMid:()=>{state.tab='settings';renderActiveTab();setTimeout(()=>document.getElementById('col-inspector-card')?.scrollIntoView({behavior:'smooth'}),60);}
+        });
+      });
       document.getElementById('dt-csv').addEventListener('click',()=>exportCSV(filteredRows()));
     }
 
@@ -1346,8 +1732,10 @@
         <h1 class="text-xl bold" style="margin:0;">Settings, Themes &amp; Column Mapping Inspector</h1>
         <div class="card p-4 flex flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-xs bold upper" style="margin:0;">20 Marvel Hero Themes</h3>
+            <h3 class="text-xs bold upper" style="margin:0;">21 Marvel &amp; Multiverse Themes</h3>
             <div class="flex gap-2 flex-wrap">
+              <button id="st-portal" class="btn btn-sm ${state.portalVfx?'btn-portal-on':''}">🌀 Multiverse Portal VFX: ${state.portalVfx?'ON':'OFF'}</button>
+              <button id="st-test-portal" class="btn btn-sm">✨ Test Portal</button>
               <button id="st-mix" class="btn btn-sm">Hero-Per-KPI Mix: ${state.mixMode?'ON':'OFF'}</button>
               <button id="st-fx" class="btn btn-sm">Action FX: ${state.fxEnabled?'ON':'OFF'}</button>
               <button id="st-css" class="btn btn-primary btn-sm">Copy Active Theme CSS</button>
@@ -1397,10 +1785,19 @@
             </table>
           </div>
         </div>`;
+      document.getElementById('st-portal').addEventListener('click',()=>{state.portalVfx=!state.portalVfx;lsSet('cw_portal_vfx',state.portalVfx);updatePortalToggleUI();HeroSFX.click();renderSettings(el);});
+      document.getElementById('st-test-portal').addEventListener('click',ev=>{const o=eventOrigin(ev,ev.currentTarget);triggerPortalTransition({x:o.x,y:o.y,label:'MULTIVERSE PORTAL ACTIVE',color:'#fbbf24',force:true,emergeTarget:'tab'});});
       document.getElementById('st-mix').addEventListener('click',()=>{state.mixMode=!state.mixMode;lsSet('cw_mix',state.mixMode);HeroSFX.click();renderSettings(el);});
       document.getElementById('st-fx').addEventListener('click',()=>{state.fxEnabled=!state.fxEnabled;lsSet('cw_fx',state.fxEnabled);HeroSFX.click();renderSettings(el);});
       document.getElementById('st-css').addEventListener('click',()=>{const s=getComputedStyle(document.body);copyText(`[data-theme="${state.theme}"] {\n  --bg-primary: ${s.getPropertyValue('--bg-primary').trim()};\n  --accent-1: ${s.getPropertyValue('--accent-1').trim()};\n  --glow: ${s.getPropertyValue('--glow').trim()};\n}`,'Theme CSS copied!');});
-      el.querySelectorAll('[data-th]').forEach(b=>b.addEventListener('click',()=>{applyTheme(b.dataset.th);HeroSFX.heroFX();triggerHeroFX(THEMES.find(x=>x.id===b.dataset.th)?.fx||'repulsor');renderSettings(el);}));
+      el.querySelectorAll('[data-th]').forEach(b=>b.addEventListener('click',ev=>{
+        const tid=b.dataset.th,th=THEMES.find(x=>x.id===tid),o=eventOrigin(ev,b);
+        if(tid==='multiverse'){
+          triggerPortalTransition({x:o.x,y:o.y,label:'THEME: MULTIVERSE PORTAL',color:'#fbbf24',emergeTarget:'tab',onMid:()=>{applyTheme(tid);renderSettings(el);}});
+        }else{
+          applyTheme(tid);HeroSFX.heroFX();triggerHeroFX(th?.fx||'repulsor');renderSettings(el);
+        }
+      }));
       document.getElementById('st-sync').addEventListener('click',()=>{state.csvUrl=document.getElementById('st-url').value.trim();lsSet('cw_csv_url',state.csvUrl);syncLiveSheet(true);});
       document.getElementById('st-reset-url').addEventListener('click',()=>{state.csvUrl=DEFAULT_CSV_URL;lsSet('cw_csv_url',DEFAULT_CSV_URL);document.getElementById('st-url').value=DEFAULT_CSV_URL;syncLiveSheet(true);});
       document.getElementById('st-auto').addEventListener('change',e=>{state.autoSync=e.target.checked;lsSet('cw_autosync',state.autoSync);updateSyncUI();});
@@ -1411,10 +1808,10 @@
       el.querySelectorAll('[data-ov]').forEach(sel=>sel.addEventListener('change',()=>{const k=sel.dataset.ov;if(sel.value==='')delete state.colOverrides[k];else state.colOverrides[k]=sel.value;lsSet('cw_col_overrides',JSON.stringify(state.colOverrides));if(state.rawGrid.length>1)state.rows=mapCSV(state.rawGrid);HeroSFX.save();toast(`Override applied for ${k}`,'#10b981');renderSettings(el);}));
     }
 
-    function openDrawer(t,s,h){document.getElementById('drawer-title').textContent=t;document.getElementById('drawer-sub').textContent=s;document.getElementById('drawer-body').innerHTML=h;document.getElementById('drawer-backdrop').classList.remove('hidden');HeroSFX.click();}
+    function openDrawer(t,s,h,silent=false){document.getElementById('drawer-title').textContent=t;document.getElementById('drawer-sub').textContent=s;document.getElementById('drawer-body').innerHTML=h;document.getElementById('drawer-backdrop').classList.remove('hidden');if(!silent)HeroSFX.click();}
     function closeDrawer(){document.getElementById('drawer-backdrop').classList.add('hidden');}
 
-    function openKPIDrawer(key){
+    function openKPIDrawer(key,silent=false){
       const k=KPIS.find(x=>x.key===key),rows=filteredRows(),total=sumMetric(rows,key),tgt=getTarget(key);
       const disp=key==='otherWorks'?rows.filter(r=>r.otherWorks&&r.otherWorks.trim()):rows;
       openDrawer(k.label,`${state.cadence.toUpperCase()} • Total: ${total.toLocaleString()}${k.isCountOnly?'':` / Target: ${tgt.toLocaleString()}`}`,`
@@ -1425,26 +1822,26 @@
             <thead><tr><th>Date</th><th>OB HR Name</th><th>${key==='otherWorks'?'Other Works (Exact Sheet Text)':esc(k.label)}</th></tr></thead>
             <tbody>${disp.slice(0,80).map(r=>`<tr><td class="mono">${esc(r.date)}</td><td class="bold">${esc(r.agent)}</td><td title="${key==='otherWorks'&&r.otherWorksParts.length?esc(r.otherWorksParts.join(' + ')+' = '+r.otherWorksCount):''}">${key==='otherWorks'?esc(r.otherWorks):(key==='mails'?`${r.mails} <span class="muted text-xs">(raw: ${esc(r.mailsRaw||r.mails)})</span>`:esc(r[key]))}</td></tr>`).join('')||'<tr><td colspan="3" class="muted" style="text-align:center;padding:1rem;">No entries for this period.</td></tr>'}</tbody>
           </table>
-        </div>`);
+        </div>`,silent);
       drawTrendCanvas('dr-chart',rows,key,k.color);
       document.getElementById('dr-wa').addEventListener('click',()=>copyText(`Canwin HR — ${k.label}: ${total.toLocaleString()} (${state.cadence.toUpperCase()})`,'Copied!'));
     }
 
-    function openAgentDrawer(agent){
+    function openAgentDrawer(agent,silent=false){
       const rows=filteredRows(true).filter(r=>r.agent===agent);
       openDrawer(agent,`${emailOf(agent)} • ${rows.length} log entries`,`
         <div class="grid-3">${KPIS.slice(0,9).map(k=>`<div class="card p-2"><div class="text-xs muted truncate">${esc(k.label)}</div><div class="text-lg bold tnum">${sumMetric(rows,k.key).toLocaleString()}</div></div>`).join('')}</div>
         <button id="ag-wa" class="btn btn-primary btn-sm">Copy WhatsApp Check-In</button>
         <div class="text-xs bold upper mt-2">Recent Other Works Entries</div>
-        <div class="flex flex-col gap-1">${rows.filter(r=>r.otherWorks).slice(0,6).map(r=>`<div class="card p-2 text-xs" title="${r.otherWorksParts.length?esc(r.otherWorksParts.join(' + ')+' = '+r.otherWorksCount):''}"><strong class="mono">${esc(r.date)}:</strong> ${esc(r.otherWorks)}</div>`).join('')||'<div class="text-xs muted">No notes recorded.</div>'}</div>`);
+        <div class="flex flex-col gap-1">${rows.filter(r=>r.otherWorks).slice(0,6).map(r=>`<div class="card p-2 text-xs" title="${r.otherWorksParts.length?esc(r.otherWorksParts.join(' + ')+' = '+r.otherWorksCount):''}"><strong class="mono">${esc(r.date)}:</strong> ${esc(r.otherWorks)}</div>`).join('')||'<div class="text-xs muted">No notes recorded.</div>'}</div>`,silent);
       document.getElementById('ag-wa').addEventListener('click',()=>copyText(`Hi ${agent}, Canwin HR check-in: OL Released ${sumMetric(rows,'olReleased')}/${sumMetric(rows,'olAssigned')}, Calls Connected ${sumMetric(rows,'connectedCalls')}, Mails ${sumMetric(rows,'mails')}, Other Works ${sumMetric(rows,'otherWorks')}, Overall Selections ${sumMetric(rows,'overallSelections')}.`,'Check-in copied!'));
     }
 
-    function openOpsBotDrawer(){
+    function openOpsBotDrawer(silent=false){
       openDrawer('Ops Reporting Bot','Rule-based Canwin HR reporting assistant',`
         <div class="flex flex-wrap gap-1">${["Today's Summary","Top 5 Agents","Mails vs WhatsApp","Other Works Breakdown","Pending Offer Letters","Off-boarding Status"].map(q=>`<button data-bq="${esc(q)}" class="btn btn-sm">${esc(q)}</button>`).join('')}</div>
         <div id="bot-out" class="card p-3 flex flex-col gap-2 text-xs" style="min-height:220px;max-height:360px;overflow-y:auto;"><div>🤖 Ready! Click a prompt chip or ask a question below.</div></div>
-        <div class="flex gap-2"><input id="bot-inp" class="input flex-1" placeholder="Ask about Top Performance, Mails, Other Works..." /><button id="bot-go" class="btn btn-primary btn-sm">Send</button></div>`);
+        <div class="flex gap-2"><input id="bot-inp" class="input flex-1" placeholder="Ask about Top Performance, Mails, Other Works..." /><button id="bot-go" class="btn btn-primary btn-sm">Send</button></div>`,silent);
       const ask=q=>{
         const rows=filteredRows(),teamRows=filteredRows(true),ql=q.toLowerCase(),olA=sumMetric(rows,'olAssigned'),olR=sumMetric(rows,'olReleased');
         let ans=`Period (${state.cadence.toUpperCase()}): ${rows.length} rows | OL ${olR}/${olA} | Mails ${sumMetric(rows,'mails').toLocaleString()} | WhatsApp ${sumMetric(rows,'whatsappChatsClear').toLocaleString()} | Other Works ${sumMetric(rows,'otherWorks').toLocaleString()} | Selections ${sumMetric(rows,'overallSelections')}.`;
@@ -1495,6 +1892,7 @@
       document.getElementById('top-theme-sel').innerHTML=tOpts;
       document.getElementById('su-role').innerHTML=`<option value="HR Operations Admin">Admin</option><option value="HR Manager">HR Manager</option><option value="OB Executive">OB Executive</option>`+AGENTS.map(a=>`<option value="HR Agent — ${esc(a)}">${esc(a)}</option>`).join('');
       refreshAgentDropdowns();
+      updatePortalToggleUI();
       document.getElementById('ql-date').value=formatYMD(new Date());
 
       const setAuthTab=t=>{
@@ -1560,19 +1958,38 @@
         showAuthMsg('Password updated! You can now Sign In.','ok');setTimeout(()=>setAuthTab('signin'),900);
       });
 
-      document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.nav;HeroSFX.click();document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebar-backdrop').classList.remove('open');renderActiveTab();}));
+      // Sidebar tabs open with cinematic Multiverse Portal VFX
+      document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',ev=>portalGoTab(b.dataset.nav,ev,b)));
+
       document.getElementById('mobile-menu-btn').addEventListener('click',()=>{document.getElementById('sidebar').classList.toggle('open');document.getElementById('sidebar-backdrop').classList.toggle('open');});
       document.getElementById('sidebar-backdrop').addEventListener('click',()=>{document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebar-backdrop').classList.remove('open');});
       document.getElementById('auth-theme-sel').addEventListener('change',e=>applyTheme(e.target.value));
-      document.getElementById('top-theme-sel').addEventListener('change',e=>{applyTheme(e.target.value);HeroSFX.heroFX();triggerHeroFX(THEMES.find(x=>x.id===e.target.value)?.fx||'repulsor');});
+      document.getElementById('top-theme-sel').addEventListener('change',e=>{
+        const tid=e.target.value,th=THEMES.find(x=>x.id===tid);
+        if(tid==='multiverse'){
+          triggerPortalTransition({x:window.innerWidth*0.72,y:60,label:'THEME: MULTIVERSE PORTAL',color:'#fbbf24',emergeTarget:'tab',onMid:()=>applyTheme(tid)});
+        }else{
+          applyTheme(tid);HeroSFX.heroFX();triggerHeroFX(th?.fx||'repulsor');
+        }
+      });
       document.getElementById('f-cadence').addEventListener('change',e=>{state.cadence=e.target.value;renderActiveTab();});
       document.getElementById('f-agent').addEventListener('change',e=>{state.agentFilter=e.target.value;renderActiveTab();});
       document.getElementById('sync-pill').addEventListener('click',()=>{if(state.sourceMode==='upload')state.sourceMode='syncing';syncLiveSheet(true);});
+      document.getElementById('btn-portal-toggle').addEventListener('click',ev=>{
+        state.portalVfx=!state.portalVfx;lsSet('cw_portal_vfx',state.portalVfx);updatePortalToggleUI();
+        if(state.portalVfx){const o=eventOrigin(ev,ev.currentTarget);triggerPortalTransition({x:o.x,y:o.y,label:'PORTAL VFX ENABLED',color:'#fbbf24',force:true,emergeTarget:null});}
+        else{HeroSFX.click();toast('Multiverse Portal VFX turned OFF','#f59e0b');}
+      });
       document.getElementById('btn-fx').addEventListener('click',()=>{HeroSFX.heroFX();triggerHeroFX(THEMES.find(x=>x.id===state.theme)?.fx||'repulsor',true);});
       document.getElementById('btn-sfx').addEventListener('click',()=>{HeroSFX.enabled=!HeroSFX.enabled;lsSet('cw_sfx',HeroSFX.enabled);document.getElementById('btn-sfx').textContent=HeroSFX.enabled?'🔊':'🔇';});
       document.getElementById('btn-sfx').textContent=HeroSFX.enabled?'🔊':'🔇';
-      document.getElementById('btn-opsbot').addEventListener('click',openOpsBotDrawer);
-      document.getElementById('sb-opsbot-btn').addEventListener('click',openOpsBotDrawer);
+
+      const openBotWithPortal = (ev) => {
+        const o=eventOrigin(ev,ev.currentTarget);
+        triggerPortalTransition({x:o.x,y:o.y,label:'OPENING: OPS BOT',color:'#38bdf8',emergeTarget:'drawer',onMid:()=>openOpsBotDrawer(true)});
+      };
+      document.getElementById('btn-opsbot').addEventListener('click',openBotWithPortal);
+      document.getElementById('sb-opsbot-btn').addEventListener('click',openBotWithPortal);
       document.getElementById('drawer-close').addEventListener('click',closeDrawer);
       document.getElementById('drawer-backdrop').addEventListener('click',e=>{if(e.target.id==='drawer-backdrop')closeDrawer();});
 
@@ -1580,7 +1997,7 @@
       umBtn.addEventListener('click',e=>{e.stopPropagation();uDrop.classList.toggle('hidden');});
       document.addEventListener('click',e=>{if(!uDrop.contains(e.target)&&e.target!==umBtn)uDrop.classList.add('hidden');});
       document.getElementById('btn-signout').addEventListener('click',()=>{
-        uDrop.classList.add('hidden');HeroSFX.snap();triggerHeroFX('snap',true);clearSession();
+        uDrop.classList.add('hidden');cancelPortalVFX();HeroSFX.snap();triggerHeroFX('snap',true);clearSession();
         document.getElementById('app-shell').classList.add('hidden');document.getElementById('auth-screen').classList.remove('hidden');toast('Signed out cleanly','#f59e0b');
       });
 
@@ -1609,13 +2026,13 @@
       const drawCmd=q=>{
         const ql=q.toLowerCase();
         const items=[
-          ...['overview','analytics','agents','table','actions','settings'].map(t=>({label:`Tab: ${t.toUpperCase()}`,run:()=>{state.tab=t;renderActiveTab();}})),
-          {label:'Action: Jump to Top Performance',run:()=>{state.tab='overview';renderActiveTab();setTimeout(()=>document.getElementById('top-perf-card')?.scrollIntoView({behavior:'smooth'}),60);}},
-          ...KPIS.map(k=>({label:`KPI: ${k.label}`,run:()=>openKPIDrawer(k.key)})),
-          ...getAllAgentNames().map(a=>({label:`Agent: ${a}`,run:()=>openAgentDrawer(a)})),
-          ...THEMES.map(t=>({label:`Theme: ${t.name}`,run:()=>{applyTheme(t.id);HeroSFX.heroFX();triggerHeroFX(t.fx);}})),
+          ...['overview','analytics','agents','table','actions','settings'].map(t=>({label:`Tab: ${t.toUpperCase()}`,run:()=>triggerPortalTransition({label:`ENTERING: ${t.toUpperCase()}`,color:(THEMES.find(x=>x.id===state.theme)||THEMES[0]).color,emergeTarget:'tab',onMid:()=>{state.tab=t;renderActiveTab();}})})),
+          {label:'Action: Jump to Top Performance',run:()=>triggerPortalTransition({label:'PORTAL: TOP PERFORMANCE',color:'#facc15',emergeTarget:'tab',onMid:()=>{state.tab='overview';renderActiveTab();setTimeout(()=>document.getElementById('top-perf-card')?.scrollIntoView({behavior:'smooth'}),60);}})},
+          ...KPIS.map(k=>({label:`KPI: ${k.label}`,run:()=>triggerPortalTransition({label:`PORTAL: ${k.label.toUpperCase()}`,color:k.color,emergeTarget:'drawer',onMid:()=>openKPIDrawer(k.key,true)})})),
+          ...getAllAgentNames().map(a=>({label:`Agent: ${a}`,run:()=>triggerPortalTransition({label:`AGENT: ${a.toUpperCase()}`,color:'#fbbf24',emergeTarget:'drawer',onMid:()=>openAgentDrawer(a,true)})})),
+          ...THEMES.map(t=>({label:`Theme: ${t.name}`,run:()=>{if(t.id==='multiverse'){triggerPortalTransition({label:'THEME: MULTIVERSE PORTAL',color:'#fbbf24',emergeTarget:'tab',onMid:()=>applyTheme(t.id)});}else{applyTheme(t.id);HeroSFX.heroFX();triggerHeroFX(t.fx);}}})),
           {label:'Action: Sync Live CSV Now',run:()=>{if(state.sourceMode==='upload')state.sourceMode='syncing';syncLiveSheet(true);}},
-          {label:'Action: Verify Columns (Inspector)',run:()=>{state.tab='settings';renderActiveTab();setTimeout(()=>document.getElementById('col-inspector-card')?.scrollIntoView({behavior:'smooth'}),60);}},
+          {label:'Action: Verify Columns (Inspector)',run:()=>triggerPortalTransition({label:'ENTERING: COLUMN INSPECTOR',color:'#38bdf8',emergeTarget:'tab',onMid:()=>{state.tab='settings';renderActiveTab();setTimeout(()=>document.getElementById('col-inspector-card')?.scrollIntoView({behavior:'smooth'}),60);}})},
           {label:'Action: Sign Out',run:()=>document.getElementById('btn-signout').click()}
         ].filter(x=>x.label.toLowerCase().includes(ql)).slice(0,14);
         const list=document.getElementById('cmd-list');
@@ -1626,7 +2043,7 @@
       document.getElementById('cmd-input').addEventListener('input',e=>drawCmd(e.target.value));
       window.addEventListener('keydown',e=>{
         if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&state.user){e.preventDefault();openCmd();}
-        if(e.key==='Escape'){closeDrawer();document.querySelectorAll('.modal-backdrop').forEach(m=>m.classList.add('hidden'));uDrop.classList.add('hidden');}
+        if(e.key==='Escape'){cancelPortalVFX();closeDrawer();document.querySelectorAll('.modal-backdrop').forEach(m=>m.classList.add('hidden'));uDrop.classList.add('hidden');}
       });
 
       setInterval(()=>{
